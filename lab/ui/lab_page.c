@@ -13,7 +13,16 @@
 #include "utils/secure_mem.h"
 #include "utils/worker_task.h"
 #include <esp_timer.h>
+#include <inttypes.h>
+#include <sd_card.h>
 #include <stdio.h>
+#ifdef ESP_PLATFORM
+#include <fcntl.h>
+#include <unistd.h>
+#endif
+
+#define RECEIVE_PATH SD_CARD_MOUNT_POINT "/RECEIVE.TXT"
+#define REQUEST_PATH SD_CARD_MOUNT_POINT "/REQUEST.BIN"
 
 // Login-only experiment. Nothing here loads a Kern wallet, derives from a
 // mnemonic or persists a secret. The nav stack owns teardown on session lock.
@@ -29,9 +38,17 @@ static struct {
   uint8_t sk[82];
   uint8_t pk[48];
   char address[64];
+  lab_request request;
 } s;
 
-typedef enum { EXIT, GENERATE } action_t;
+typedef enum {
+  EXIT,
+  GENERATE,
+  SAVE_ADDRESS,
+  READ_REQUEST,
+  CANCEL,
+  CONFIRM_EXIT
+} action_t;
 
 static lv_obj_t *line(const char *text, bool secondary) {
   lv_obj_t *label = theme_create_label(s.body, text, secondary);
@@ -78,13 +95,98 @@ static void welcome(const char *error) {
 }
 
 static void receive(const char *notice) {
+  secure_memzero(&s.request, sizeof(s.request));
   begin("Receive test coins");
   if (notice)
     line(notice, false);
   line(s.address, false);
   lv_label_set_text_fmt(line("", true), "Key generation  %u ms", s.key_ms);
   line("Keep this session open. Check the address before funding.", true);
-  button("Exit and wipe key", EXIT, false);
+  button("Save address", SAVE_ADDRESS, false);
+  button("Read request", READ_REQUEST, true);
+  button("Exit and wipe key", CONFIRM_EXIT, false);
+}
+
+// Refuse oversized files before allocation. Check the actual read length too.
+static uint8_t *read_exact(const char *path, size_t expected) {
+  uint8_t *data = NULL;
+  size_t len = 0;
+  if (sd_card_file_size(path, &len) == ESP_OK && len == expected &&
+      sd_card_read_file(path, &data, &len) == ESP_OK && len == expected)
+    return data;
+  free(data);
+  return NULL;
+}
+
+static bool create_file(const char *path, const uint8_t *data, size_t len) {
+#ifdef ESP_PLATFORM
+  // FAT VFS maps O_EXCL | O_CREAT to FA_CREATE_NEW. Even a stale file
+  // appearing between our existence check and open must survive.
+  int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
+  if (fd < 0)
+    return false;
+  ssize_t written = write(fd, data, len);
+  return close(fd) == 0 && written == (ssize_t)len;
+#else
+  // The simulator rewrites /sdcard through its own API.
+  return sd_card_write_file(path, data, len) == ESP_OK;
+#endif
+}
+
+static const char *save(const char *path, const uint8_t *data, size_t len) {
+  bool exists;
+  if (sd_card_init() != ESP_OK || sd_card_file_exists(path, &exists) != ESP_OK)
+    return "Cannot access the SD card.";
+  if (exists)
+    return "File already exists. Move it off the card and retry.";
+  if (!create_file(path, data, len))
+    return "Write failed. Check for a partial file before retrying.";
+  uint8_t *copy = read_exact(path, len);
+  bool ok = copy && memcmp(copy, data, len) == 0;
+  free(copy);
+  return ok ? NULL : "Readback failed. Discard this file and retry.";
+}
+
+static void save_address(void) {
+  char text[66];
+  int len = snprintf(text, sizeof(text), "%s\n", s.address);
+  const char *error = save(RECEIVE_PATH, (const uint8_t *)text, len);
+  receive(error ? error : "Saved RECEIVE.TXT to SD.");
+}
+
+static void review(void) {
+  uint8_t *data = sd_card_init() == ESP_OK ? read_exact(REQUEST_PATH, 120) : NULL;
+  if (!data) {
+    receive("Need a 120-byte REQUEST.BIN in the SD card root.");
+    return;
+  }
+  int result = lab_parse(data, 120, s.pk, &s.request);
+  free(data);
+  if (result != 0) {
+    receive("Invalid request. Check the network and receive address.");
+    return;
+  }
+
+  const lab_request *req = &s.request;
+  char address[64], txid[65], amounts[160];
+  lab_address(req->destination, address);
+  for (size_t i = 0; i < sizeof(req->txid); i++)
+    snprintf(txid + 2 * i, 3, "%02x", (unsigned)req->txid[i]);
+  snprintf(amounts, sizeof(amounts),
+           "Input (unverified)  %" PRIu64 " sat\n"
+           "Fee  %" PRIu64 " sat\n"
+           "Send  %" PRIu64 " sat",
+           req->amount, req->fee, req->amount - req->fee);
+
+  begin("Review test spend");
+  line("Input transaction ID", true);
+  line(txid, false);
+  lv_label_set_text_fmt(line("", true), "Output index  %u", (unsigned)req->vout);
+  line(amounts, false);
+  line("Destination", true);
+  line(address, false);
+  line("Check the input and address independently. One output, no change.", true);
+  button("Cancel", CANCEL, false);
 }
 
 static unsigned elapsed_ms(int64_t start) {
@@ -144,6 +246,21 @@ static void dispatch(lv_timer_t *timer) {
     break;
   case GENERATE:
     start(generate, "Creating test key");
+    break;
+  case SAVE_ADDRESS:
+    save_address();
+    break;
+  case READ_REQUEST:
+    review();
+    break;
+  case CANCEL:
+    receive(NULL);
+    break;
+  case CONFIRM_EXIT:
+    begin("Wipe the test key?");
+    line("You will lose access to any remaining test coins.", false);
+    button("Keep key", CANCEL, true);
+    button("Wipe and exit", EXIT, false);
     break;
   }
 }
