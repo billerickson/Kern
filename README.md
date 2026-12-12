@@ -1,3 +1,6 @@
+> **Independent SHRINCSnet experiment** · [Research notebook](https://billerickson.github.io/Kern/) · [Lab builds](https://github.com/billerickson/Kern/releases) · [Test records](https://github.com/billerickson/Kern/issues)
+> Disposable test keys only. Hardware boot remains unverified. The upstream links below describe stock Kern. Use the notebook for experimental firmware.
+
 <p align="center">
   <img src="branding/kern_logo_with_text_dark_bg.png" alt="Kern" width="400">
 </p>

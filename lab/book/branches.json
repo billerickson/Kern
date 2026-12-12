@@ -1,0 +1,270 @@
+{
+  "odudex/Kern": {
+    "feat/bip85-base64-passwords": "fa91897fe9c7742597a4e7198d93b2487380e1ed",
+    "feat/bip377": "f82ba516170f3b1ed7e4f2895fe014e64605976c",
+    "feat/sim-screenshots": "c0365aa154f8a82347ca9b69a82c3824e65b1fb6",
+    "master": "11743e414d84c2b9cfa39f5a490d62d5bfd89b14",
+    "miniscript_qr": "a8ea2b5412a43c526c53f2e84d910d86f018e1e9",
+    "misc": "e67c5e0441dfbda2bda14ce8ef5e69ba7e465c03",
+    "quantum-benchmark": "7190889a2f5c7f1e4a4e08dd350402179bc06242"
+  },
+  "victrvondoom/Kern": {
+    "ci/simulator-screenshot-tour": "0658356ac364a30e4b1572027b21ec6ffbddf4bf",
+    "docs/wallet-backup-recovery": "5269f150ea8773685e3ea33bddebaa6d6f77679c",
+    "master": "d20497f53814cdf76d94424e0ab52de8c5a13a71"
+  },
+  "gda140/Kern": {
+    "kern-pico-v1": "a1bf8d49ccb4eece67810af11fda0668f8f2e84c",
+    "kern-pico-v2": "3634696aa5cc704c8afd918437ff68040df530ab",
+    "master": "d20497f53814cdf76d94424e0ab52de8c5a13a71"
+  },
+  "Athaseaa/Kern": {
+    "master": "78e6b2f407bab499784e1533bac1d5c3d1dd0b91"
+  },
+  "ws-plaude/Kern": {
+    "master": "0e8f0c94c7f37abab78bd50e1d0054aa2e847f93",
+    "pr215-review-shots": "92cd9c66dfe647cc5f39b03984934db46c3a6b93"
+  },
+  "rademenezbtc/Kern": {
+    "master": "c3ee20ebbf4fa9c491259b2a58f4fd3ac7d37c1f"
+  },
+  "eugenesan/Kern": {
+    "backup/master-20261209-215149": "0ab27c8a99af11823456b3d48e05df9a101b6a4a",
+    "backup/master-20261209-231113": "046a64ff653a35f2bed30293bd3f5bc0b110e462",
+    "backup/master-20261210-000751": "046a64ff653a35f2bed30293bd3f5bc0b110e462",
+    "backup/master-20261210-120940": "0335737c11cf3f9760c8f6861259a0bfa38fc2ae",
+    "backup/master-20261210-141505": "2d0abcc1c4e1cbf0caf21b80044f4214d77164a4",
+    "backup/sk-20261210-141505": "16b28c0eeb263706b9777ddd0e0506d763362e2f",
+    "backup/sk-20261210-181206": "26223d0521fcee2fcb87d5673848ba49f05b61f8",
+    "backup/ui-20261210-120940": "4f58e3d50ea19f25db4bef3a3c2bcd2c3d97080e",
+    "backup/ui-20261210-141505": "27a8c7a1e91ad5bada0d11c24f901670600e11de",
+    "backup/ui-20261210-181206": "99d17ae456838be29afd2eb94b718b428c85b974",
+    "backup/ush-20261210-141505": "7e93ab07240d132d01714b327fb66fb91360b318",
+    "backup/ush-20261210-181206": "52d768f4de58ec613c55fb1f2ba43a0f31d1ba62",
+    "feature/sealed-vault-pairing-20261208": "403be9d8506f11345a8b3425149d654436b0d68b",
+    "master": "494d5600f69a0c0cacc63d27733109ae3d1b8d62",
+    "master-20261112": "71cb3959f37b35fb752eaba091e03c600fd35f52",
+    "master-20261204-squash": "83e41dfe6a520a761a5c1c5e24577ea0527fdd1b",
+    "master-20261206": "051a2f6762374d0cbcf63437834e4567fb653a95",
+    "master-20261207": "ee883a279391d5a2d003d5d35403693cf00ca796",
+    "master-20261208-pre-squash3": "7650496fc19c564deb09796ba1b81732784924dc",
+    "master-upstream-sk": "1690229fddaa4ba9ea7cde680d9819951e7b2472",
+    "master-upstream-ui": "1971ce2f0cdc838d5c490cb0e577db65518c1c4b",
+    "master-upstream-ush": "5e5bf730e603922645f13bcfad804ef634ef3eb3"
+  },
+  "cyb650/Kern": {
+    "master": "a7ef5496168f60695832332c7dfaf0cf3b534b79",
+    "my-kern": "ae6ad34f227626ec9b34f758cd33ce6391c0ec4d"
+  },
+  "xz1c/Kern": {
+    "master": "fe62ca50dcc00ccd6e6a2078c4cde2df1a516438"
+  },
+  "jbrad1/Kern": {
+    "master": "09bf4c2d9abe2444ed1e7a0f0be70182c6c8623c"
+  },
+  "kkdao/Kern": {
+    "feat/bip138-c": "08c45f120ab8b8fb98e53567754a97eb81c324a5",
+    "feat/large-qr-sequences": "5a3247b9a63c38e1461535a1466478a0437571b1",
+    "fix/message-review-characters": "39aa00b3ec3aaad2c7f127ea3073b39be582ab13",
+    "fix/pending-mnemonic-wipe": "20f901b3b4c9237d9d34bfec35f68032ee1c5c65",
+    "master": "cbd9802027d3704716beeee32e09f933d58eb2c6",
+    "miniscript_qr": "a8ea2b5412a43c526c53f2e84d910d86f018e1e9",
+    "misc": "e67c5e0441dfbda2bda14ce8ef5e69ba7e465c03",
+    "nix_flake": "cdae0ca4efb84a4dce88bfd4ee9c816e8d395c2f",
+    "p4-pico": "5833d181ab76098cc9c53d58b04e06c80e5f822c",
+    "quantum-benchmark": "7190889a2f5c7f1e4a4e08dd350402179bc06242"
+  },
+  "chinaverse/Kern-pinyin": {
+    "fix/wipe-compact-seedqr-entropy": "9bfb3ff1bc8c8ff6625b721e718904ce425b5483",
+    "master": "f6a6bae0bab9b4be34022aa9b6bb52742f840dd3"
+  },
+  "Sammyalhashe/Kern": {
+    "master": "f3a3a874dab6ee7e1dbab3bab4114e253bc0c231",
+    "nix_flake": "1c2567f356b4014b28ad30d96940a903177da017",
+    "nix-flake-esp": "3d70c78c1d493f82236df7bdf61a43311e170496"
+  },
+  "SavagePossum/Kern": {
+    "master": "1b7b81687b9ae404fd1cb22cc83a4c5a9bae9dba"
+  },
+  "Jdelg718/Kern": {
+    "chore--bump-cUR-and-k_quirc": "d00a33729de11ddbf592eaec3c5aa08bd5f6ee72",
+    "feat/psbt-review-hardening": "af9f7e028780a155a5aeb73efebae0dc278d9919",
+    "fix/camera-entropy-sd-errors": "7971dd3b1bee691712ae9596ff03e22640cc86b9",
+    "fix/login-menu-primary-actions": "5323489f0ea05b28e7ad36ac2983bb4031024ec3",
+    "fix/pin-final-attempt-wipe": "048da3b1070181fd391ec197137242f99791a9e7",
+    "fix/qr-multipart-resource-limits": "2e5b105280bc8f46dc28916747e7fc0e5ed47726",
+    "fix/sd-card-listing-messages": "96145e07b0f690ab722aff17ccbc7ebcdd7ec8ab",
+    "master": "70243e11086403689ad3029ee66f398035d6b105",
+    "misc": "e67c5e0441dfbda2bda14ce8ef5e69ba7e465c03",
+    "more-entropy-sources-and-checks": "6510dd721eea21bc4d8145b273b9e1a94320bb31",
+    "quantum-benchmark": "7190889a2f5c7f1e4a4e08dd350402179bc06242"
+  },
+  "FractalEncrypt/Kern": {
+    "anti-exfil-review-v2": "bc382c2c458e81230b5c0c434cd5b2219eef76b6",
+    "chore--bump-cUR-and-k_quirc": "d00a33729de11ddbf592eaec3c5aa08bd5f6ee72",
+    "codex/alpha02-review-2026-10-18": "a7184b95c40c036734e4bb58073b3f8171abdb9d",
+    "codex/kern-anti-exfil-m5": "355cc4868f416a2fc7af237013ddeec191c70cc3",
+    "codex/kern-continuous-ceremony": "0c2446a6e9ecee2914122cd858bdebd86da0894e",
+    "codex/post-m9-kern-ci-formatting": "6894087db687e7febf7ccafe4429d8a0446a3ba5",
+    "codex/sync-2026-09-kern": "ac72d2a760ba46aa113c809b0f1a973330a96683",
+    "master": "1d32506302c76a6f7231fb9ac4ccd3cecd87a5e9",
+    "misc": "e67c5e0441dfbda2bda14ce8ef5e69ba7e465c03",
+    "more-entropy-sources-and-checks": "6510dd721eea21bc4d8145b273b9e1a94320bb31",
+    "quantum-benchmark": "7190889a2f5c7f1e4a4e08dd350402179bc06242"
+  },
+  "Gabriel-Moya/Kern": {
+    "master": "5b0225647a66a60f57a3b71879b5e4c6b029fadd"
+  },
+  "RedVision100/Kern": {
+    "feat/accessibility-text-size": "ad427445844fe61e9db0a1bcec509dc0dbd99a90",
+    "linux-dev-setup": "c67aed09d646d8e903b8e7533e1b33797691ecab",
+    "master": "68be355320ecf0524db3396f7ade8521e7a11627",
+    "notes": "a251109dce0e00e773d2785aa4ea6a6c479c0864"
+  },
+  "sandman21vs/Kern": {
+    "NOCANSEE": "333c3e140209d89e6617a8d8f15134ab4dffc2c7",
+    "master": "7cdd258e6ff7e0eaabcd74e62be68c9ab90e3902",
+    "merge/tdisplay-p4-upstream-0.0.15": "a27f54c56d414bf8ffb8ece2799c785df1d326c7",
+    "nfc-card-storage": "3f98da03036656d0ac1d1b2a84b35aee6a5f7128",
+    "ui/settings-menu-icons": "9544c6f4d657828288b7457f426e333286d29dae"
+  },
+  "kccleoc/Kern": {
+    "master": "30d86808224aa5d8f21800d495266b557fca81f7"
+  },
+  "Samyra312007/Kern": {
+    "master": "cba88754d5f520ba7b440213cf45d28bb8a144e4"
+  },
+  "oroderico/Kern": {
+    "big-xpub-qr": "ba469f90d6b10a300da1ac8ff6453764f8e43705",
+    "brightness-controls": "0b267e9b81e70cbdc92eb0bc4db86b04a624366c",
+    "fix/consistent-sd-loading": "478f90f03beda0c40956cfcd7c7b27dbce3748c9",
+    "fix/numeric-keypad-block-overflow": "3c1e9964ee8d44d8cdc3d528ac61921271f6a035",
+    "master": "f5bfbd791ada0a4ce9da43b3a79abf1235170517",
+    "miniscript": "597ef8a510ebd929d65258d24423e5f5ff693d4e",
+    "misc": "e67c5e0441dfbda2bda14ce8ef5e69ba7e465c03",
+    "mnemonic-word-numbers": "ed713839b1d967533eccb6b28e2fc7961674cf29",
+    "optimizations": "8f364f098eeb36dbd6554c0e433616cfea63f598",
+    "refactor/miniscript-UI": "8dc902195baa170759736bf0d91557d3af7b43b9",
+    "sd-card-tweaks": "4887c46e0f04b36d3ae28946ef7e5f9533031665",
+    "stackbit-1248-backup": "6005d8642227fe81a0f481b9d54f588518fe28fa"
+  },
+  "Filputt/Kern": {
+    "feat/waveshare-enclosure-update": "789630efb59488127051d7fd5dcb8fd155854a9b",
+    "feature/wave43-battery-monitoring": "a44bc21191961eb55216bf1afaa016c88b3e039e",
+    "master": "1d6c4bf105cfd94cdad59e9e522db4795df468ba"
+  },
+  "wolgwang1729/Kern": {
+    "master": "18ba1cd8af311d83fe2ec93c29fc403d3c0f21bc"
+  },
+  "3rdIteration/Kern": {
+    "Crowpanel_10_1_case": "3f31cc0dd60a817ee8fbb7aa2e8d6c6d484ae11b",
+    "copilot/add-support-for-esp32-board": "37e972e51eff8590134994b7e1bb2b1841d57177",
+    "copilot/camera-interface-compatibility": "aa177d521913f862c11345bc7628b7efac9ab2a7",
+    "copilot/change-colour-scheme": "01c983c5abd9598276bb74c07a6be03e5903b096",
+    "copilot/check-microsd-hot-swapping": "76c13ca16b1e078d8dcfef1a8dcbebe9dac68875",
+    "copilot/check-report-compatibility": "2d2f7a9661fb48163cb55633e865c7631c1b0ddf",
+    "copilot/cherry-pick-functionality-issue-35-again": "f7b2d710bd90207338f2a6a0ba1ba33abe8ca6f2",
+    "copilot/cherry-pick-functionality-issue-35": "f7bd587d78709c6cfadbb64129dafcbaf341534c",
+    "copilot/cherry-pick-issue-36-code": "5afa3617434c37cdddeb329ad60e5ecab17f3319",
+    "copilot/expand-ci-builds-for-hardware-targets": "eb0600e95ec083a44ba84e42f5bd1a3113549fd8",
+    "copilot/feature-summary-implementation": "85c41466668a26542d2c0780fba8b5d74f0809be",
+    "copilot/fix-qr-code-display-issues": "e2ed9d8cc40c8b45404a3fa691527694f5df763f",
+    "copilot/port-project-to-esp32-p4-pico": "b7e2206a450929d80665485003776f87e1112e89",
+    "copilot/port-to-esp32-s3": "eb0600e95ec083a44ba84e42f5bd1a3113549fd8",
+    "copilot/register-miniscript-multisig": "65e0ec6140c2f8c0f513c509ec2c88d582e509a6",
+    "crowpanel_10_1_enclosure": "9b4f81ad9158a2e1374ed454f4ce4772153b6a96",
+    "fix/psbt-save-remount-crash": "0329b6a09eed09832b631e297ab353f15de6d670",
+    "master": "ef7d017f9dac7909134d248f24ae869a61a0044c",
+    "old-master": "eb0600e95ec083a44ba84e42f5bd1a3113549fd8",
+    "smartcardhat": "5251eadfc9083a91711ebb7e0774dbfc53521595"
+  },
+  "subinita01/Kern": {
+    "battery-icon-family": "100b264a58d283ed77823986058f8f6579f46280",
+    "docs/design-guidelines": "f1c2d7f4fff2ee24c4dd79910f3ae19839cfa198",
+    "feat/dialog-icons": "5b21f5a974ef538f394ccf7a825f75abe58f014f",
+    "feat/home-screen-card-redesign": "8c7fde0fdf98a27f957e71ef8c7c08f3fd2ccc57",
+    "feat/keyboard-action-keys": "877c1213eb41a19472b41522760fac19e16acea8",
+    "feat/mnemonic-words-numbered-rows": "2df70f926d51a44fdadc78df85327cc443f3fa7b",
+    "feat/passphrase-retype-confirm": "e47935c7d5945f50b8a721e7f391747dab3de14a",
+    "feat/pin-delay-arc-dots": "742c84715c19baf5804fcb060f5e23f380e04bef",
+    "feat/pin-setup-progress-bar": "be21307b597bf8735a9064ce8754beed4391de97",
+    "feat/psbt-sankey-legend": "71b9eb5dc8ad1157979b15db885e8af2ecfdf49f",
+    "fix/capture-entropy-back-button": "6437c313464dd9c3da7eb05257fa880282a3856b",
+    "fix/esp-lvgl-adapter-version": "debb881569a7cec5f15fc0e971c68b8f12325c9b",
+    "fix/mask-passphrase-input": "9033f0b737c913a29c66ad000613a463b75a0598",
+    "fix/secret-hygiene-and-pin-retry-persistence": "cf83d686a6f09492ab6230bd3b136582273613d1",
+    "fix/simulator-macos-build": "bec159a2f12e308f322f5a428ab0adafee54d6d8",
+    "fix/simulator-sdl2-homebrew": "ef4b2bf52f37f9029a7bb62e7a40755c221c4e5e",
+    "fix/textarea-focus-highlight": "499866325f083f254d0082cc0203b126e626658e",
+    "master": "9d945b67f2f220b358818798f7ed0d67b0e8d2d6",
+    "swipe-back-gesture": "077ea6ed7cd069135dccbd4fc467f16a2803fd47"
+  },
+  "gustavoschaedler/Kern": {
+    "emulator_on_macos_with_webcam": "c7be4d092d676a0ff0ebd67651066ac1edcfefe5",
+    "master": "9ebcb6945601cc54cdb5ddaf1b422f38eeb515b2"
+  },
+  "Naman015/Kern": {
+    "master": "93d81373ead94fc7109beda3de4566a276d0d28c"
+  },
+  "notTanveer/Kern": {
+    "master": "4b7a96c5e0c4119db7e9ad6d3c47446d37ff2381"
+  },
+  "devSuryansh/Kern": {
+    "master": "18e1217cb4e171d2b9604141446eaa531b3680c0"
+  },
+  "harsh04044/Kern": {
+    "master": "172271aa3276087128dbee25310912a6d04decb5"
+  },
+  "nikunjkumar05/Kern": {
+    "fix": "c0f6bcf607e2180620078adc2ac33230215d7d69",
+    "master": "aa730fefa40df7d4aeb8019b40ded44bb1332775"
+  },
+  "vamshi567bh/Kern": {
+    "docs/hardware-compatibility": "b19fb7b5275099e58c92a806fa4c013ae5a2ec75",
+    "master": "91e92604a1533f98a497bb96fc0fe3ebb59ed079"
+  },
+  "privkeyio/Kern": {
+    "master": "883a3dbdee63bdbf95100423296937a93daa8174"
+  },
+  "joaozinhom/Kern": {
+    "add_s5stack_c2plus_suport": "5f6d200b8b378e224573e65a0e4df218ff9c8c12",
+    "add_some_test": "42c8d5fee51521efdee7b9971f57420f5e549a88",
+    "master": "1363dfe36142c9c94f4153adc3782792594c24c8",
+    "nix_flake": "1c2567f356b4014b28ad30d96940a903177da017"
+  },
+  "valerio-vaccaro/Kern": {
+    "master": "510c1d7793e2e22f1dec24e4964e25ea908edf71"
+  },
+  "alvroble/Kern": {
+    "esp32-s3": "640fec38c8088c1326c2ffe0eea49c81accd63b4",
+    "master": "720df7a51967f4481a95f9f7ebd0c6b20e6bd894"
+  },
+  "edilmedeiros/Crux": {
+    "master": "a9e738eeabd2070e4550ec7a770a518be58fd25b"
+  },
+  "pythcoiner/Kern": {
+    "H_marker": "fe1f7b7caaedac5870115fdf0b3ea211cf52a9b1",
+    "bip32": "c872a29f00d2c62ceb14d32c7c487697eb99061b",
+    "bip322_detection": "4ad880d5a521c548f29df654a8c96d5681f358ce",
+    "bipqr_base": "3813e8ae336d3faed62004ee9a620a2c7f35334e",
+    "ci": "c4a514019139e7f600f02746900fcc7e9cfdd296",
+    "clangd": "07447add20934fb7a305769f8399250667b579bd",
+    "descriptor-rework": "319efd9bb2e1cf5b92fe73626bef0a29e1a440d7",
+    "format": "f5aab8635477f99188f688f2a63f880101e7bdb0",
+    "just_dep": "ab501eb2ee93afdbc51aa4f4f331b5b72bdb3a42",
+    "justfile": "88b8b81c3df30ea32eb941bff28fc7b061b63cb3",
+    "master": "82c6ca55dd347e925e8badc89882447d2e007bb4",
+    "miniscript_qr": "07905b54580da5f842cc7815bdfb6e4bd0f09465",
+    "musig_signing": "ebad4f40cd4f4871221c77d98dd89c36322506ee",
+    "nonce_cache": "bd30ada66d12df446754c91775beb9dfa1b87242",
+    "qr_dir": "77189fb7ab55ffbdc3d26eae8f16e8111a53dd4c",
+    "qr_whitespace": "b8cd21a07ea4394ba1c11cbbb166ca9edeca20b6",
+    "reckless": "e910cca3ecb9e889662accdcbf471b91e0f183f9",
+    "recovery_keys": "c4369a3c660354cfa4371a3561436b9728b02b59",
+    "silent_payments": "dfa5818a5f2c5bc87225cf7e7ecc6be8aef0b469",
+    "simulator": "dd3f5f854e7f38db11ac79b91aed092eac750b26",
+    "swipe": "ede3ec8001a19d59bbeefb90dde5de8dee95d6a1",
+    "taptree_signing": "28036e3790d5f11621408a32175491d17fc33211",
+    "wave_7b": "168a2bd05073bc1339186caa8508aa3f5650a7d9"
+  }
+}
