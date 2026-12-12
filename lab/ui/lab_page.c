@@ -74,7 +74,7 @@ static lv_obj_t *line(const char *text, bool secondary) {
 static void begin(const char *title) {
   lv_obj_clean(s.body);
   lv_obj_scroll_to_y(s.body, 0, LV_ANIM_OFF);
-  lv_obj_set_style_text_color(line("SHRINCSnet only", false), highlight_color(),
+  lv_obj_set_style_text_color(line("SHRINCSnet only  /  Lab 0.2  /  U1", false), highlight_color(),
                               0);
   lv_obj_set_style_text_font(line(title, false), theme_font_medium(), 0);
 }

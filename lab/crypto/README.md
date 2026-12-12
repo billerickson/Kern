@@ -26,7 +26,13 @@ For additional runtime checks, use another build directory and set C flags to `-
 
 The [test](tests/kat.c) checks the exact serialized keys and SHA-256 of the complete signature, verifies the signature, flips one byte at a time and verifies again after restoring the original. Negative cases cover the digest, stateful root, signature indicator, signature randomizer, FORS, first and last hypertree bytes, absent signing randomness, unsupported depth and an inconsistent secret key. The last three cases require all 5,777 output bytes to be zero.
 
-## Independent answers
+## R1 companion and version boundaries
+
+Firmware since lab 0.2 targets [R1](https://github.com/SHRINCS/shrincs-bip/blob/4a01ad55578d83931ffa4b29f6a8931691725a12/impl/shrincs.py#L1712-L1731) with structure 0001 (unbalanced, depth one). No state counter is used. U0 remains in host-only regressions for the older draft. Verification can accept a U0 example even though R1 prohibits its generation and signing. See [K04 and K10](../book/identity.md) for the complete comparison and recovery implications.
+
+The second CTest uses Python 3 to compare both public keys, signature hashes and 22 component hashes in tests/kern.csv and tests/checkpoints.csv. For cross-checks, vector0 and vector1 each write 48 public key bytes followed by 5,777 signature bytes on stdout. Both use the public pattern below. Run the Python example against R1 with structure bytes([0, 1]) for U1. Check the returned key and signature against vector1. Supplying bytes([0, 0]) to R1 keygen should return Err(InvalidFxmssStructure()).
+
+## Historical U0 answers
 
 Generated with [SHRINCS draft f6ec72b](https://github.com/SHRINCS/shrincs-bip/blob/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8/impl/shrincs.py#L1610-L1651), SHA-256 `b633a58f63d1799f6494209c64a6dea17445df847543540f632dffcf97d7d3dc` for the Python file. This is the draft cited by the prototype. Use an isolated checkout of that revision to reproduce the following public example.
 
