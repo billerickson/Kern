@@ -1,0 +1,58 @@
+{
+  "chain": "regtest",
+  "program": "ac6f21bf410e5413aabb8c881631704daf3ef2b1bf15e47755a984d78aa979a9",
+  "model_callbacks": [
+    0,
+    1
+  ],
+  "spends": [
+    {
+      "txid": "0c5f7227293240ac2d5ee010b0f1168be5f886c172acf41fc9882628a4d20a7f",
+      "wtxid": "74b21e2767dcad53bd767e1ce930fe1ac45472c81593e6692bba7a976f3df47b",
+      "block": "54bb47c61f4375c2d450b31996b4221913d5165395a5ae5545dee3e943478888",
+      "weight": 1017,
+      "vsize": 255,
+      "raw_bytes": 735,
+      "fee": 510,
+      "changed_wtxid": "610eca170a47aa602387eb9970957604b44d5d1f3b723bb72efd0656173891d5",
+      "rejection": "mempool-script-verify-flag-failed (Invalid SHRINCS signature)",
+      "prevout": "cd5c2675baf9453c95ba39735fd37be4fd30e777b377aae8a1a2d6caf8d337a9:1",
+      "input_sats": 100000,
+      "digest": "5474828c2ee05731b25425f812774e8166f3026a33d6e44de801a8f8f5ecb409",
+      "signature_bytes": 548,
+      "leaf": 1
+    },
+    {
+      "txid": "cd499942b987b8d1ddb471e94d5621e7f2040743e37dbdf2565ec96b80c33211",
+      "wtxid": "bfe206b9d0012885a8944ed798aa5b9330fded91dee2acb7dfa8b64b13f5ffe7",
+      "block": "3212e9253e14a3abdfc987860e8b2f19b25ba7e285fa78906ea2d42981ce9f0b",
+      "weight": 1017,
+      "vsize": 255,
+      "raw_bytes": 735,
+      "fee": 510,
+      "changed_wtxid": "cf49dede63360ab6cbd30c0a2ccb4094d6ff62e141a7a7ddd81e9b38eb2205c3",
+      "rejection": "mempool-script-verify-flag-failed (Invalid SHRINCS signature)",
+      "prevout": "0c5f7227293240ac2d5ee010b0f1168be5f886c172acf41fc9882628a4d20a7f:0",
+      "input_sats": 99490,
+      "digest": "db6648ef00fd8b5e2f55f348552787330c2587dd1ee7b6bbad3a17b49ff546c6",
+      "signature_bytes": 548,
+      "leaf": 0
+    },
+    {
+      "txid": "7d8ba434844090777e9bb42c032f9085e48499cd51851742363913075938ee55",
+      "wtxid": "df1012aa7a3edb62eecf932043cf9cc01f70f061bd26306caa28564fa8bcf053",
+      "block": "0cfbe664780951a50aa94d7c7cc7fc6ba02cabfa7a9fcc1334336787f612a7cd",
+      "weight": 6246,
+      "vsize": 1562,
+      "raw_bytes": 5964,
+      "fee": 3124,
+      "changed_wtxid": "2b29640f38ace064a02c6bc2e6e4241da315b4bf1dac5c2815e746f7b74a1804",
+      "rejection": "mempool-script-verify-flag-failed (Invalid SHRINCS signature)",
+      "prevout": "cd499942b987b8d1ddb471e94d5621e7f2040743e37dbdf2565ec96b80c33211:0",
+      "input_sats": 98980,
+      "digest": "c48fe8d941e20a086bffd60758ff236775170f9ae1c1c03b515b706e78226964",
+      "signature_bytes": 5777,
+      "leaf": null
+    }
+  ]
+}
