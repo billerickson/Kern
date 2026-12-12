@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boot the 4.3-inch board · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#download-the-experimental-build">Download the experimental build</a><a href="#identify-the-board-and-silicon-separately">Identify the board and silicon separately</a><a href="#optional-source-build">Optional source build</a><a href="#inspect-the-files-before-writing">Inspect the files before writing</a><a href="#evidence-to-collect">Evidence to collect</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/build.md">View source ↗</a></aside>
+<article><div class="tag">02 / Guide &nbsp; · &nbsp; 12 December 2026</div><h1 id="build-and-boot-a-kern-development-image">Build and boot a Kern development image</h1>
+<p><strong>Use a spare, unlocked ESP32-P4 that has never held secrets.</strong> Keep real recovery words, wallet backups and funded keys away from this experiment. Save a verified recovery image for the board before you start. Firmware writes can replace the bootloader and application, and existing storage may survive a reflash. Skip PIN provisioning and Secure Boot setup. <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/main/core/nvs_secure.h#L25-L34">Kern's PIN provisioning</a> can permanently program an eFuse and erase settings.</p>
+<p>This procedure follows <a href="https://github.com/odudex/Kern/tree/11743e414d84c2b9cfa39f5a490d62d5bfd89b14">Kern at 11743e4</a>. The upstream revision establishes a baseline. The development build below uses <a href="https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62">the lab source</a>. The instructions alone establish neither a hardware boot nor a successful signature.</p>
+<h2 id="download-the-experimental-build">Download the experimental build</h2>
+<p><a href="https://github.com/billerickson/Kern/releases/tag/shrincs-lab-0.1">Release 0.1</a> targets <strong>Waveshare 4.3, wave_43, ESP32-P4 revision 0.1 through 1.99 only</strong>. This includes revision 1.3. Hardware boot is open in <a href="https://github.com/billerickson/Kern/issues/5">issue 5</a>. The 4B has a different panel. The v3 image is incompatible. A firmware update can leave data behind.</p>
+<p>Download the <a href="https://github.com/billerickson/Kern/releases/download/shrincs-lab-0.1/kern-shrincs-wave_43-pre-v3.zip">ZIP</a> into an empty directory. In Bash, verify before extraction. Stop if either check fails. Use a separate working directory for the optional source build.</p>
+<pre><code class="language-bash">set -e
+echo '917fc39d6ed9edaf8acc7d4fcbfa19de38755ece0a3821b04e58314fa6f94a9e  kern-shrincs-wave_43-pre-v3.zip' | sha256sum -c -
+python3 -m zipfile -e kern-shrincs-wave_43-pre-v3.zip lab-image
+cd lab-image
+sha256sum -c SHA256SUMS
+</code></pre>
+<p>The app SHA-256 is <code>0a7d2995b6a4ef3e7a6feb4a41f1cda50b5810658ea17b48d3507ea2dbbee563</code>. The 2,101,248-byte signed application uses one block signed with a development key. Espressif image and signature checks passed locally. This does not confer upstream trust. The reported image size before padding grew from 2,042,304 to 2,067,576 bytes. Both signed images occupy the same space after padding.</p>
+<h2 id="identify-the-board-and-silicon-separately">Identify the board and silicon separately</h2>
+<p>Match the printed product name against <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/README.md#L26-L46">Kern's hardware list</a>. Attach a supported OV5647 or SC2336 MIPI CSI camera while powered off. Two boards with the same resolution can require different power and touch drivers.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Base target</th>
+<th>Display in pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waveshare Touch-LCD-4B</td>
+<td><code>wave_4b</code></td>
+<td>720 × 720</td>
+</tr>
+<tr>
+<td>Waveshare Touch-LCD-3.5</td>
+<td><code>wave_35</code></td>
+<td>320 × 480</td>
+</tr>
+<tr>
+<td>Waveshare Touch-LCD-4.3</td>
+<td><code>wave_43</code></td>
+<td>480 × 800</td>
+</tr>
+<tr>
+<td>Waveshare Touch-LCD-5</td>
+<td><code>wave_5</code></td>
+<td>720 × 1280</td>
+</tr>
+<tr>
+<td>Waveshare Touch-LCD-7B</td>
+<td><code>wave_7b</code></td>
+<td>1024 × 600</td>
+</tr>
+<tr>
+<td>Elecrow CrowPanel Advanced 7 or 10.1 inch</td>
+<td><code>crowpanel</code></td>
+<td>1024 × 600</td>
+</tr>
+<tr>
+<td>Waveshare P4-Pico with 5-DSI-TOUCH-A</td>
+<td><code>p4_pico</code></td>
+<td>720 × 1280</td>
+</tr>
+</tbody>
+</table></div>
+<p>Connect only the test board by USB data cable. Use its programming port and replace the example serial path below. The <a href="https://docs.espressif.com/projects/esptool/en/latest/esp32p4/esptool/basic-commands.html#read-spi-flash-id-flash-id">flash-id command</a> opens the device and may reset it without writing firmware.</p>
+<pre><code class="language-bash">python3 -m venv .venv-flash
+source .venv-flash/bin/activate
+python -m pip install 'esptool&gt;=5,&lt;6'
+PORT=/dev/ttyACM0
+esptool --chip esp32p4 --port &quot;$PORT&quot; flash-id
+</code></pre>
+<p>Read the silicon revision from the connection banner. Verify the expected flash capacity for your board. The 16 MB layout can fit a 32 MB device. Run <code>esptool --chip esp32p4 --port "$PORT" get-security-info</code> and stop if flash encryption, Secure Boot or download restrictions are enabled or uncertain. Stop on a model, flash size or revision mismatch.</p>
+<ul>
+<li>Revisions v0.1 through v1.99 use the base target. Kern's <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/sdkconfig.defaults#L40-L41">default minimum of 1</a> means v0.1, which excludes v0.0.</li>
+<li>Revisions v3.0 through v3.99 require the <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/sdkconfig.rev3">revision overlay</a>. Append <code>_v3</code>, for example <code>wave_5_v3</code>.</li>
+<li><a href="https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hw_support/port/esp32p4/Kconfig.hw_support#L1-L75">ESP-IDF's target definitions</a> specify both ranges. Stop if the reported revision falls outside them.</li>
+</ul>
+<h2 id="optional-source-build">Optional source build</h2>
+<p>Skip to the <a href="#inspect-the-files-before-writing">inspection step</a> if you downloaded the checked ZIP.</p>
+<pre><code class="language-bash">git clone https://github.com/billerickson/Kern.git kern-lab
+cd kern-lab
+git switch --detach e95173eedaf44c02d679c92482e4601e491c6f62
+</code></pre>
+<p>From the fork's repository root, record the selected commit, initialize <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/.gitmodules">the pinned submodules</a>, and set the exact board name. This example adapts the <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/.github/workflows/test-all-builds.yml#L10-L39">upstream CI build</a> for a Linux host with <a href="https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32p4/api-guides/tools/idf-docker-image.html">Docker</a>. Use a new checkout when changing toolchain or overlay settings to avoid stale configuration. The build container has no USB access.</p>
+<pre><code class="language-bash">(
+  set -eu
+  git rev-parse HEAD
+  git submodule update --init --recursive
+  git submodule status --recursive
+  board=wave_43
+  defaults=&quot;sdkconfig.defaults;sdkconfig.defaults.${board%_v3}&quot;
+  if [[ &quot;$board&quot; == *_v3 ]]; then
+    defaults=&quot;$defaults;sdkconfig.rev3&quot;
+  fi
+  image=espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+  docker run --rm -u &quot;$(id -u):$(id -g)&quot; -e HOME=/tmp \
+    -v &quot;$PWD:/work&quot; -w /work &quot;$image&quot; \
+    idf.py -B &quot;build_$board&quot; -D &quot;SDKCONFIG=build_$board/sdkconfig&quot; \
+    -D &quot;SDKCONFIG_DEFAULTS=$defaults&quot; -D KERN_SHRINCS_LAB=ON build size
+  cd &quot;build_$board&quot;
+  grep -E '^CONFIG_(KERN_BOARD_.*=y|ESP32P4_REV_(MIN|MAX)_FULL=)' sdkconfig
+  sha256sum bootloader/bootloader.bin partition_table/partition-table.bin \
+    ota_data_initial.bin kern.bin flash_args
+)
+</code></pre>
+<p>The <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/CMakeLists.txt#L10-L26">first configure step</a> generates a private development key in <code>dev_signing_key.pem</code>. Keep that file local. Fresh clones produce different signatures. Use the signed <code>kern.bin</code> even on a development board because <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/sdkconfig.defaults#L19-L32">the running image must have a signature block</a>. An official release and this development image use different update keys. Plan to switch between them by USB.</p>
+<h2 id="inspect-the-files-before-writing">Inspect the files before writing</h2>
+<p>Enter the chosen build directory, for example <code>cd build_wave_43</code>. For a published development bundle, verify its digest against the release record before extracting, then enter the directory containing <code>flash_args</code>. This lab bundle retains the build subdirectories. The upstream <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/.github/workflows/test-all-builds.yml#L40-L56">CI packaging step</a> flattens paths. Keep the arguments and binaries from the same build together.</p>
+<pre><code class="language-bash">cat flash_args
+esptool image-info kern.bin
+</code></pre>
+<p>Expect the bootloader at <code>0x2000</code>, partition table at <code>0x10000</code>, OTA metadata at <code>0x1e000</code> and signed app at <code>0x20000</code>. Each <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/partitions.csv#L1-L6">application partition</a> has 6 MiB. Stop if offsets, file paths or the image's revision bounds disagree. Never override a compatibility or flash protection warning.</p>
+<p>The next command <strong>writes firmware</strong>. Use it only after the checks pass on an expendable board. Espressif supports <a href="https://docs.espressif.com/projects/esptool/en/latest/esp32p4/esptool/advanced-options.html#specifying-arguments-via-file">reading arguments from a file</a>.</p>
+<pre><code class="language-bash">esptool --chip esp32p4 --port &quot;$PORT&quot; --baud 460800 write-flash @flash_args
+</code></pre>
+<p>Wait for write verification. Disconnect data, power-cycle, and confirm that the display, touch, camera and experimental entry point work. Stop if the device asks for an existing PIN, shows unexpected wallet data or repeatedly resets. To return to stock, use the board-matched <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/README.md#L249-L322">verified upstream release and USB procedure</a>. This restores software and cannot undo eFuse changes.</p>
+<h2 id="evidence-to-collect">Evidence to collect</h2>
+<ol>
+<li><strong>Host</strong> — Run <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/scripts/test.sh">the existing test suite</a> and the experiment's positive and rejection tests. Use an isolated environment for <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/simulator/README.md#L7-L22">simulator runs</a>. A screenshot alone leaves signing untested.</li>
+<li><strong>Build</strong> — Record source commit, submodule IDs, IDF digest, board, revision bounds, application size, remaining partition space and signed image SHA-256.</li>
+<li><strong>Device</strong> — Record boot result, review and cancel behavior, elapsed key generation and signing time, minimum free heap, worker stack margin, watchdog resets and export size. <a href="https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/main/utils/worker_task.h#L1-L41">Kern's worker API</a> offers a separate task for expensive cryptography. Join it before releasing input buffers.</li>
+<li><strong>Network</strong> — Verify the exported test transaction independently. Record node revision, acceptance result and, if broadcast, confirmation separately. Keep private material, device identifiers and unredacted logs out of public reports.</li>
+</ol>
+<section><h2>Connected records</h2><a class="row" href="start.html" data-group="Guide">
+<span class="tag">01 / Guide</span><span><strong>Sign a disposable test spend</strong><small>Move one request across the air gap and check the signed transaction.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="forks.html" data-group="Research">
+<span class="tag">07 / Research</span><span><strong>What was already in Kern?</strong><small>Survey 190 branches and study the upstream SLH-DSA benchmark.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="queue.html" data-group="Open">
+<span class="tag">08 / Open</span><span><strong>Questions for the next run</strong><small>Review the evidence, take a small task or report a hardware result.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

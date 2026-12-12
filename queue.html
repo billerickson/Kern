@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questions for the next run · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#what-can-be-reproduced-today">What can be reproduced today?</a><a href="#candidate-shrincs-review-contribution">Candidate SHRINCS Review contribution</a><a href="#take-one-question">Take one question</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/queue.md">View source ↗</a></aside>
+<article><div class="tag">08 / Open &nbsp; · &nbsp; 12 December 2026</div><h1 id="open-questions-and-review-packets">Open questions and review packets</h1>
+<p>This independent notebook makes AI-assisted tests reproducible for <a href="https://github.com/odudex/Kern">Kern</a> and <a href="https://shrincs.review/">SHRINCS Review</a>. The observations below have no formal review status. The <a href="https://github.com/billerickson/Kern/issues">fork tracker</a> is the live record. This snapshot dates to 12 December 2026.</p>
+<h2 id="what-can-be-reproduced-today">What can be reproduced today?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Evidence and result</th>
+<th>Next test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the stateful root matter for stateless verification?</td>
+<td><a href="https://github.com/billerickson/Kern/pull/9">Primitive</a> matched the Python draft. Changing just the last root invalidated verification.</td>
+<td>Compare the same negative case across node revisions.</td>
+</tr>
+<tr>
+<td>Does the Delving script actually execute?</td>
+<td><a href="replay.html">Regtest</a> rejected a changed signature with the same txid and spent output. <a href="https://github.com/billerickson/Kern/pull/10">The node replay</a> separately verified a historical signature.</td>
+<td>Repeat on live policy before relay in <a href="https://github.com/billerickson/Kern/issues/7">#7</a>.</td>
+</tr>
+<tr>
+<td>Can changing the card change approval?</td>
+<td><a href="https://github.com/billerickson/Kern/pull/13">Session regression</a> changed index 5 to 4 after review. The exported spend still signed 5.</td>
+<td>Test physical card removal and partial writes in <a href="https://github.com/billerickson/Kern/issues/5">#5</a>.</td>
+</tr>
+<tr>
+<td>Do matching test names imply matching inputs?</td>
+<td><a href="seed.html#finding-two-sets-of-node-fixtures">Fixture comparison</a> found 88 and 152 script cases at two pins.</td>
+<td>Match by name and hash, run both through an independent verifier in <a href="https://github.com/billerickson/Kern/issues/6">#6</a>.</td>
+</tr>
+<tr>
+<td>Can a Release simulator be reproduced?</td>
+<td><a href="https://github.com/billerickson/Kern/pull/14">Two simulator fixes</a> retain Fortify, reject truncated state and check allocation failures.</td>
+<td>Repeat session tests across toolchains.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="candidate-shrincs-review-contribution">Candidate SHRINCS Review contribution</h2>
+<p>Separate evidence about cryptography from evidence about script execution. The draft <a href="https://github.com/SHRINCS/shrincs-bip/tree/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8">stateless signing implementation</a> supplies independent answers. The <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/crypto/shrincs.cpp">node verifier</a> consumes a context and digest. The <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/script/interpreter.cpp#L2388-L2448">interpreter</a> determines whether a particular leaf reaches verification. A signature known-answer test alone cannot answer that last question.</p>
+<p>For a review packet attach the pinned hashes, branch and activation, script/control bytes, valid and invalid outcomes, test commands, txid and both wtxids. Compare the <a href="network.html">network record</a> with the <a href="replay.html">private run</a>. Recheck the project’s current baseline and contribution procedure before submitting. Fixture drift is a provenance observation. There is no demonstrated cryptographic flaw here.</p>
+<h2 id="take-one-question">Take one question</h2>
+<p>Choose an unowned <a href="https://github.com/billerickson/Kern/issues">issue</a>. Define one check that could disprove the hypothesis, a pinned starting point, a time limit and the files you will touch. Keep research, code, device operations and publication separate. Record the expected result before running the experiment. Return the commands, observations, counterexamples and remaining uncertainty. Link a focused PR to its issue. Add a new linked question for any unresolved result.</p>
+<p>Report the board, silicon revision, build hash, exact trigger and observable behavior. Omit secrets, personally linked addresses, raw device logs and serial numbers. For security-sensitive findings use the applicable private reporting process. No real funds, automated public broadcasts or claims of upstream endorsement.</p>
+<section><h2>Connected records</h2><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="network.html" data-group="Research">
+<span class="tag">05 / Research</span><span><strong>Two rules for one address format</strong><small>Compare Delving and HashCover, then reconstruct a spend from block 1100.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="forks.html" data-group="Research">
+<span class="tag">07 / Research</span><span><strong>What was already in Kern?</strong><small>Survey 190 branches and study the upstream SLH-DSA benchmark.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What was already in Kern? · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#one-experiment-in-four-repositories">One experiment in four repositories</a><a href="#reproduce-the-survey">Reproduce the survey</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/forks.md">View source ↗</a></aside>
+<article><div class="tag">07 / Research &nbsp; · &nbsp; 12 December 2026</div><h1 id="what-was-already-in-kern">What was already in Kern?</h1>
+<p>On 12 December 2026 we found <strong>one relevant implementation</strong> across <a href="https://github.com/odudex/Kern/branches">Kern’s public branches</a> and <a href="https://github.com/odudex/Kern/forks">direct forks</a>. It measures SLH-DSA-SHA2-128s. No matching SHRINCS transaction signer surfaced.</p>
+<h2 id="one-experiment-in-four-repositories">One experiment in four repositories</h2>
+<p>The <a href="https://github.com/odudex/Kern/tree/7190889a2f5c7f1e4a4e08dd350402179bc06242">quantum-benchmark branch</a> and branches in kkdao/Kern, Jdelg718/Kern and FractalEncrypt/Kern all point to the same commit. Counting copies as independent implementations would overstate the evidence.</p>
+<p><a href="https://github.com/odudex/Kern/blob/7190889a2f5c7f1e4a4e08dd350402179bc06242/docs/pq-benchmark.md">The benchmark notes</a> describe a 4B board, a fixed message and a software SHA-256 path. The harness checks known answers before reporting timing. That separation is useful. The parameter set, signature size, board and display workload differ from this experiment. Its seconds cannot predict our wall time.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Decision for this lab</th>
+<th>Remaining check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 32-bit cycle count can wrap multiple times during a long signature.</td>
+<td>Use elapsed microseconds from a 64-bit timer and display milliseconds.</td>
+<td>Compare a cold run with repeated runs while the display is active.</td>
+</tr>
+<tr>
+<td>Internal stack allocation failed in a benchmark run.</td>
+<td>Keep large signatures off the UI stack, request a 24 KiB worker and report unused stack. Abort cleanly on allocation failure.</td>
+<td>Measure actual internal RAM on the 4.3. The benchmark's PSRAM fallback needs separate review for keys.</td>
+</tr>
+<tr>
+<td>The SHA implementation copies midstates and manipulates blocks directly.</td>
+<td>Start from a portable single-core path with known answers.</td>
+<td>Measure the effect of a hardware backend on latency, memory and shared peripheral contention.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="reproduce-the-survey">Reproduce the survey</h2>
+<p>The <a href="branches.json">branch inventory</a> captures 190 branches across upstream and 38 accessible forks, or 175 distinct heads, excluding this fork. One other listed fork, orbisai0security/Kern, returned HTTP 404 on branch enumeration. The upstream pull request list included 220 open and closed entries. No matching PR title or description surfaced.</p>
+<ol>
+<li>Page through GitHub REST endpoints for the upstream forks and each repository’s branches. Page through upstream pulls with <code>state=all</code>. Record the date and all head IDs.</li>
+<li>Fetch missing objects from the public fork network into a separate bare repository. Search the nonbinary tracked files at each head with <code>git grep -IilE</code> and reachable commit messages with <code>git log -i --extended-regexp --grep</code>.</li>
+<li>Use the expression below. Check relevant paths and shared commit IDs manually. Repeat against new heads before assuming the result is current.</li>
+</ol>
+<pre><code class="language-text">shrincs|p2mr|post.quantum|slh.dsa|slhdsa|sphincs|hash.based sign|wots\+|hashcover
+</code></pre>
+<p>Private repositories, deleted branches, unindexed forks of forks, unlabelled code and unexpanded submodule contents remain outside this result. The <a href="seed.html">SeedSigner prototype</a> supplies a working SHRINCS starting point. <a href="https://github.com/billerickson/Kern/issues/5">Issue 5</a> tracks whether the port fits real hardware.</p>
+<section><h2>Connected records</h2><a class="row" href="seed.html" data-group="Research">
+<span class="tag">06 / Research</span><span><strong>Inside the SeedSigner prototype</strong><small>Trace the C port, the coordinator and a mismatch between fixture sets.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="build.html" data-group="Guide">
+<span class="tag">02 / Guide</span><span><strong>Boot the 4.3-inch board</strong><small>Identify the silicon, verify the package and plan a return to stock.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

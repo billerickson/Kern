@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign a disposable test spend · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#1-create-a-test-key">1 · Create a test key</a><a href="#2-check-the-network-and-fund-once">2 · Check the network and fund once</a><a href="#3-prepare-one-output">3 · Prepare one output</a><a href="#4-cancel-review-and-sign">4 · Cancel, review and sign</a><a href="#5-verify-before-any-relay">5 · Verify before any relay</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/start.md">View source ↗</a></aside>
+<article><div class="tag">01 / Guide &nbsp; · &nbsp; 12 December 2026</div><h1 id="sign-a-disposable-test-spend">Sign a disposable test spend</h1>
+<p><strong>Test coins only.</strong> The lab creates a fresh key in RAM. It cannot restore funds after power loss, session lock or exit. Only use a clean test board. Do not load a wallet, enter a mnemonic or provision a PIN. No network, USB signing, QR transfer, change or persistent state is involved.</p>
+<p><a href="build.html">Boot the matching image</a> or <a href="replay.html">start with the simulator</a>. You need a clean FAT32 microSD card, Python 3 on the host, a synced <a href="network.html#identify-the-chain">SHRINCSnet node</a> and a destination <code>tb1z</code> address from a separate test wallet. Keep the device powered and the session active while waiting. The steps below describe the intended hardware run. The completed run used the simulator and private regtest.</p>
+<h2 id="1-create-a-test-key">1 · Create a test key</h2>
+<p>At the initial Kern disclaimer select <strong>I understand</strong>. From login choose <strong>SHRINCSnet lab → Create test key</strong>. Check the complete receive address on screen. Tap <strong>Save address</strong>. Move the card to the host. The device refuses to overwrite an existing file.</p>
+<div class="screens"><img alt="Kern login with the experimental lab entry" src="screens/menu.png"><img alt="Disposable key warning with Create test key" src="screens/welcome.png"><img alt="Example test receive address and Save address control" src="screens/receive.png"></div>
+
+<p><em>Actual simulator screens. Never fund an address from a screenshot. Timings are host measurements.</em></p>
+<h2 id="2-check-the-network-and-fund-once">2 · Check the network and fund once</h2>
+<p>Use the <a href="network.html">node setup</a> and the <a href="https://shrincsnet.com/llms-full.txt">network operator's guide</a>. Use a separate node data directory. Check the challenge, activation and height-one hash. The <code>tb</code> prefix and genesis alone cannot identify the signet. Stop on disagreement.</p>
+<p>In Bash set CARD to the mounted card and DATADIR to the configured node directory. Use the matching bitcoin-cli. The example assumes both paths are set in your shell. Run the commands in the <a href="https://github.com/billerickson/Kern/tree/shrincs-lab-0.1">release checkout</a>.</p>
+<pre><code class="language-bash">git clone --branch shrincs-lab-0.1 https://github.com/billerickson/Kern.git kern-test
+cd kern-test
+: &quot;${CARD:?Set CARD to the mounted card}&quot; &quot;${DATADIR:?Set DATADIR to the SHRINCSnet data directory}&quot;
+node=(bitcoin-cli -signet -datadir=&quot;$DATADIR&quot;)
+&quot;${node[@]}&quot; getblockchaininfo
+&quot;${node[@]}&quot; getblockhash 1
+cat &quot;$CARD/RECEIVE.TXT&quot;
+</code></pre>
+<p>Compare every character to the screen. Request a small amount at the <a href="https://faucet.shrincsnet.com/">faucet</a>. Wait for confirmation. Find the exact transaction ID, zero-based output index and integer value in sats. The <a href="https://mempool.shrincsnet.com/">explorer</a> can show these publicly. Querying an address discloses it to the service.</p>
+<pre><code class="language-bash">curl -fsS &quot;https://mempool.shrincsnet.com/api/address/$(cat &quot;$CARD/RECEIVE.TXT&quot;)/utxo&quot;
+read -rp 'Funding txid: ' TXID
+read -rp 'Output index: ' VOUT
+&quot;${node[@]}&quot; gettxout &quot;$TXID&quot; &quot;$VOUT&quot;
+</code></pre>
+<p>Stop if the output is spent, missing, unconfirmed or belongs to another address. Node RPC values are denominated in BTC. The explorer UTXO endpoint uses sats. One BTC equals 100,000,000 sats. Verify the conversion and script. The offline device cannot authenticate the amount.</p>
+<h2 id="3-prepare-one-output">3 · Prepare one output</h2>
+<p>Enter the actual prevout amount in sats, an absolute fee, and a separate disposable P2MR destination you control. Use a fee appropriate to current relay policy. At 1,562 vB, a fee of 2,000 sats would be about 1.28 sat/vB. The entire remainder goes to this one output. Sending back to this session leaves the coins inaccessible once the key is gone.</p>
+<pre><code class="language-bash">read -rp 'Input sats: ' AMOUNT
+read -rp 'Fee in sats: ' FEE
+read -rp 'Destination tb1z address: ' DEST
+python3 lab/coordinator.py &quot;$CARD&quot; request &quot;$TXID&quot; &quot;$VOUT&quot; &quot;$AMOUNT&quot; &quot;$FEE&quot; &quot;$DEST&quot;
+</code></pre>
+<p>The coordinator validates Bech32m and creates a 120-byte <code>REQUEST.BIN</code>. It refuses stale files. Safely eject and return the card to Kern. Never edit binary fields by hand.</p>
+<h2 id="4-cancel-review-and-sign">4 · Cancel, review and sign</h2>
+<p>Choose <strong>Read request</strong>. Independently check the complete transaction ID, output index, amount, fee, send value and destination. Choose <strong>Cancel</strong> once. No signed file should appear. Read it again and confirm every field before tapping <strong>Sign test spend</strong>. The signer reuses the reviewed copy in RAM. The device should show <strong>Saved SIGNED.TX</strong>. A retry after a failed write reuses the signed bytes. If a partial file exists, archive it outside the card first.</p>
+<div class="screens pair"><img alt="Review with full input, destination and Cancel and Sign controls" src="screens/review.png"><img alt="Successful simulated export of a 5964-byte transaction" src="screens/signed.png"></div>
+
+<h2 id="5-verify-before-any-relay">5 · Verify before any relay</h2>
+<p>Move the card to the host. Confirm its mount path. The inspector emits transaction hex on stdout and a summary on stderr. It checks all surrounding fields but cannot validate the signature or determine whether an input is spendable.</p>
+<pre><code class="language-bash">python3 lab/coordinator.py &quot;$CARD&quot; inspect &gt; spend.hex &amp;&amp;
+  &quot;${node[@]}&quot; decoderawtransaction &quot;$(cat spend.hex)&quot; &amp;&amp;
+  &quot;${node[@]}&quot; testmempoolaccept &quot;[\&quot;$(cat spend.hex)\&quot;]&quot;
+</code></pre>
+<p>Compare the transaction to the reviewed destination and amounts. Expect <code>allowed: true</code> and 1,562 vB. On failure preserve the rejection, inspect the chain and prevout, and stop. Only if you intend to make this particular test transaction public and the checks passed, run the following separately.</p>
+<pre><code class="language-bash">&quot;${node[@]}&quot; sendrawtransaction &quot;$(cat spend.hex)&quot;
+</code></pre>
+<p>Record the txid and wtxid. Check for inclusion on the explorer. Archive the three files privately, clear them from the card and use <strong>Done → Exit and wipe key → Wipe and exit</strong> after the session. <a href="queue.html">Report the outcome</a> without secrets. Public signet validation remains <a href="https://github.com/billerickson/Kern/issues/7">open</a>.</p>
+<section><h2>Connected records</h2><a class="row" href="build.html" data-group="Guide">
+<span class="tag">02 / Guide</span><span><strong>Boot the 4.3-inch board</strong><small>Identify the silicon, verify the package and plan a return to stock.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

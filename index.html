@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research notebook · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell">
+<section class="hero"><div><p class="tag">ESP32-P4 &nbsp; / &nbsp; SHRINCSnet &nbsp; / &nbsp; Lab 0.1</p>
+<h1>Signing with<br>SHRINCS on Kern<span>.</span></h1>
+<p class="intro">An independent experiment with a hash-based Bitcoin signature, an air-gapped signer and one test spend.</p>
+<div class="actions"><a class="primary" href="start.html">Try the signing flow →</a><a href="build.html">Get firmware ↓</a></div>
+</div><div class="plate"><div class="platehead"><span>Test 03</span><span>Private regtest</span></div>
+<h2>One bit flipped</h2>
+<div class="bits" aria-label="Byte at offset 145, before and after">0010 101<span>0</span> &nbsp;→&nbsp; 0010 101<b>1</b></div>
+<div class="result"><span>Original signature</span><strong>✓ Accepted</strong></div>
+<div class="result"><span>Changed signature</span><strong>× Rejected</strong></div>
+<a href="replay.html">Inspect the node results ↗</a></div></section>
+<div class="status"><strong>Test coins only</strong><span>Firmware built for Waveshare 4.3 pre-v3. Hardware boot and live signet relay remain unverified.</span></div>
+<section id="records"><div class="tools"><h2>Research notebook</h2><div class="filters">
+<input type="search" aria-label="Search records" placeholder="Search records…" id="query"><select aria-label="Filter by type" id="group"><option value="">All types</option><option>Guide</option><option>Test</option><option>Design</option><option>Research</option><option>Open</option></select></div></div>
+<div id="list"><a class="row" href="start.html" data-group="Guide">
+<span class="tag">01 / Guide</span><span><strong>Sign a disposable test spend</strong><small>Move one request across the air gap and check the signed transaction.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="build.html" data-group="Guide">
+<span class="tag">02 / Guide</span><span><strong>Boot the 4.3-inch board</strong><small>Identify the silicon, verify the package and plan a return to stock.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="network.html" data-group="Research">
+<span class="tag">05 / Research</span><span><strong>Two rules for one address format</strong><small>Compare Delving and HashCover, then reconstruct a spend from block 1100.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="seed.html" data-group="Research">
+<span class="tag">06 / Research</span><span><strong>Inside the SeedSigner prototype</strong><small>Trace the C port, the coordinator and a mismatch between fixture sets.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="forks.html" data-group="Research">
+<span class="tag">07 / Research</span><span><strong>What was already in Kern?</strong><small>Survey 190 branches and study the upstream SLH-DSA benchmark.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="queue.html" data-group="Open">
+<span class="tag">08 / Open</span><span><strong>Questions for the next run</strong><small>Review the evidence, take a small task or report a hardware result.</small></span>
+<span class="arrow">↗</span></a></div><p hidden id="empty" role="status">No matching records. Try another word or clear the filter.</p></section>
+</main><script src="search.js"></script><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

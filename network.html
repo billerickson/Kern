@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two rules for one address format · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#identify-the-chain">Identify the chain</a><a href="#keep-the-two-signing-paths-separate">Keep the two signing paths separate</a><a href="#reconstruct-a-spend-from-block-1100">Reconstruct a spend from block 1100</a><a href="#coordinator-options">Coordinator options</a><a href="#follow-up-experiments">Follow-up experiments</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/network.md">View source ↗</a></aside>
+<article><div class="tag">05 / Research &nbsp; · &nbsp; 12 December 2026</div><h1 id="which-shrincs-spend-does-the-signer-authorize">Which SHRINCS spend does the signer authorize?</h1>
+<p><strong>Network research · 12 December 2026 · Test coins only</strong></p>
+<p>Two proposals on SHRINCSnet can produce a <code>tb1z</code> address and a SHRINCS signature. They assign different meanings to the script, signed message and witness. This note works through a confirmed single-key spend using the Delving proposal. The transaction predates this Kern experiment.</p>
+<h2 id="identify-the-chain">Identify the chain</h2>
+<p>Use the <a href="https://github.com/shrincsnet/bitcoin-dev/tree/52785a92f5cbfa7af4be66354b151d7717b0b38f">SHRINCSnet node at 52785a9</a>, from branch <code>26-12-08-p2mr-shrincs-p521</code>. The default branch tracks upstream. A dedicated data directory keeps the experiment separate from other signets. Compare the <a href="https://github.com/shrincsnet/web/blob/0a430c82470948bc5974f23e49e862ae7a985010/site/llms-full.txt#L7-L27">network parameters</a> against <a href="https://faucet.shrincsnet.com/api/info">the faucet's network report</a>.</p>
+<pre><code class="language-ini">signet=1
+txindex=1
+
+[signet]
+signetchallenge=512103e315631984f5d5cbe7e95fe0cf05e9807e90a951c63fa4c01935e59286fb612551ae
+signetblocktime=150
+testactivationheight=p2mr@1
+addnode=shrincsnet.com:38333
+</code></pre>
+<p>The network magic is <code>2dae4e98</code>. Both the <code>tb</code> address prefix and signet genesis block are shared with other networks. Check the challenge and compare the synced node's <code>getblockhash 1</code> to <a href="https://mempool.shrincsnet.com/api/block-height/1">block 1</a>, observed as <code>000001723d91eb85aab7bf877ed5c62ac000e4791376fb55f299ded4b5c865b2</code>. Stop on a mismatch and investigate a possible network reset. An explorer cannot establish which rules a local node enforces. The signature message has no chain ID. Use disposable test-only keys.</p>
+<p>The <a href="https://mempool.shrincsnet.com/api/blocks/tip/height">explorer tip</a> returned 2242 and a subsequent faucet check reported 2243. The <a href="https://shrincsnet.com/api/p2mr/recent">recent activity endpoint</a> already listed HashCover spends. The <a href="https://shrincsnet.com/llms-full.txt">live network guide</a> matched the <a href="https://github.com/shrincsnet/web/blob/0a430c82470948bc5974f23e49e862ae7a985010/site/llms-full.txt">web repository's HashCover branch snapshot</a> byte for byte. The <a href="https://github.com/shrincsnet/web/blob/32dbf5ad1b456d0f6add1e340012cab132011442/site/llms-full.txt">default branch snapshot</a> still described just one proposal.</p>
+<h2 id="keep-the-two-signing-paths-separate">Keep the two signing paths separate</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Delving, SHRINCS only</th>
+<th>HashCover, SHRINCS only in P2MR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activation on this chain</td>
+<td>Height 1</td>
+<td>Height 1850</td>
+</tr>
+<tr>
+<td>Leaf version and first control byte</td>
+<td><code>c2</code> and <code>c3</code></td>
+<td><code>c0</code> and <code>c1</code></td>
+</tr>
+<tr>
+<td>Smallest tree that runs this signature check</td>
+<td>Two leaves</td>
+<td>One leaf after activation</td>
+</tr>
+<tr>
+<td>Script in hex, with K a 48-byte public key</td>
+<td><code>31 01 K ac</code></td>
+<td><code>30 K d2</code></td>
+</tr>
+<tr>
+<td>Signature opcode</td>
+<td><code>OP_CHECKSIG</code></td>
+<td><code>OP_CHECKSHRINCS</code></td>
+</tr>
+<tr>
+<td>Sighash extension key version</td>
+<td><code>01</code></td>
+<td><code>03</code></td>
+</tr>
+<tr>
+<td>SHRINCS context</td>
+<td>Empty byte string</td>
+<td>ASCII <code>bitcoin/tapscript</code></td>
+</tr>
+<tr>
+<td>Hash type suffix</td>
+<td>Required and nonzero</td>
+<td>Omit for default, otherwise nonzero</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Depth matters.</strong> A one-leaf <code>c2</code> tree passes consensus without evaluating its script. Relay policy can still refuse it. Also, opcode <code>d2</code> in a <code>c2</code> leaf remains an <code>OP_SUCCESSx</code>. A positive spend alone can therefore give false confidence. Require a negative test with a corrupted signature and the same script commitment. Inspect <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/script/interpreter.cpp#L2388-L2448">leaf dispatch</a>, <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/doc/p2mr-pqc.md#L84-L118">typed keys</a> and <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/doc/p2mr-pqc.md#L232-L299">HashCover activation and relay</a>.</p>
+<h2 id="reconstruct-a-spend-from-block-1100">Reconstruct a spend from block 1100</h2>
+<p><a href="https://mempool.shrincsnet.com/tx/ef816ad593120fe63e892e59236e964fd4b6401595013e02707ec5826c805a09">Explorer</a> · <a href="https://mempool.shrincsnet.com/api/tx/ef816ad593120fe63e892e59236e964fd4b6401595013e02707ec5826c805a09">Decoded transaction and prevout</a> · <a href="https://mempool.shrincsnet.com/api/tx/ef816ad593120fe63e892e59236e964fd4b6401595013e02707ec5826c805a09/hex">Raw bytes</a></p>
+<p>One input spends output 0 of <code>c930776fd1362cbd80c143394241dcdb8bf91824f401c12d43405ee5ff862a0b</code>. The output returns 4,580,368 of 4,583,293 test sats to the same script. The fee is 2,925 sats. The transaction weighs 6,246 units, which rounds up to 1,562 virtual bytes. The witness consists of a 5,778-byte item (<code>ff</code> begins the 5,777-byte stateless signature, <code>01</code> selects SIGHASH_ALL), a 51-byte script and a 33-byte control block.</p>
+<p>For this one-input, one-output case, <code>H</code> means one SHA-256. <code>T(tag, data)</code> means <code>H(H(tag) || H(tag) || data)</code>, with ASCII tags. All fixed-width integers use little-endian encoding. Hex constants below describe bytes.</p>
+<ol>
+<li>Hash the script as <code>L = T("TapLeaf", c2 || 33 || script)</code>. Here <code>33</code> is the hexadecimal CompactSize encoding of 51. Drop the first control byte <code>c3</code> to obtain the 32-byte sibling. Lexicographically sort the two hashes and hash their concatenation with <code>T("TapBranch", ...)</code>. The spent script must equal <code>52 20 || root</code>. An offline signer must also check its own expected sibling policy. The witness reveals only that sibling's hash.</li>
+<li>Assemble the <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/script/interpreter.cpp#L1701-L1799">signature message</a> as below. Reverse the displayed transaction ID for the outpoint. The input amount is eight bytes. Include CompactSize script lengths in the spent script and output hashes. Each of these hashes excludes the vector count.</li>
+<li>Verify the raw signature without its final hash type byte against the 32-byte digest, empty context and 48-byte key extracted after <code>31 01</code>. The node <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/script/interpreter.cpp#L2016-L2076">checks the suffix and key type</a> before passing the message to the <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/script/interpreter.cpp#L1973-L1977">empty-context verifier</a>.</li>
+</ol>
+<pre><code class="language-text">T(&quot;TapSighash&quot;,
+    00 || 01 || 02000000 || 00000000
+    || H(outpoint) || H(amount) || H(22 || spent_script)
+    || H(fdffffff) || H(output_amount || 22 || output_script)
+    || 02 || 00000000 || L || 01 || ffffffff)
+</code></pre>
+<p>The final four fields represent script-path spend without annex, input index zero, leaf hash and the extension <code>01 ffffffff</code> for key type 1 with no code separator. Calculated checkpoints follow.</p>
+<pre><code class="language-text">TapLeaf       6a59743a52079f06d72436d1a6eb9858554fa535ac0080b19c9b68faa973ccfe
+Root          e1a335551e4ae4817d697f0f46c894a87052a6a5308358aaa983d556149ffc9f
+TapSighash    b3f99067be8568b1d2a3871cb135bb96c5aef8c2a1c2742504b5b84f4ebfc696
+H(signature)  92493b7c00899e9167c3bba59747ee1668bc6e428079f8d45f08319dad12dc86
+wtxid         dc891d54b7c6bc1efe2b7bc3c2dda3042a78cc79a90cca6220cebd7ba0d7d897
+</code></pre>
+<p>The reconstruction matched the explorer's raw transaction, txid and spent script. The <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/crypto/shrincs.cpp#L346-L364">pinned node verifier</a> accepted the historical signature over the C codec's digest. It rejected three independent changes, substituting the lab policy's digest, replacing the empty context with one zero byte and flipping one signature bit. This exercise used the isolated verification primitive. It did not claim coins, sign, relay or test a board.</p>
+<h3 id="what-changes-in-the-lab-policy">What changes in the lab policy</h3>
+<p>The observed sibling begins with <code>0be388f8</code>. Its preimage is unknown here. The lab commits to a specific failing leaf, <code>T("TapLeaf", c2 01 6a)</code>, where <code>6a</code> is OP_RETURN. Its sibling hash is <code>c08ab59be3ec08c5813df127e6171cab5e5b5b7ca033be6df840b5a39ed85909</code>. Substituting it changes the input program, hence the digest. Only the host test can replay the historical sibling. The firmware derives its own sibling every time.</p>
+<p>For a sample 48-byte key with bytes <code>00</code> through <code>2f</code> in ascending order, the witness v2 program is <code>70369fe72a75b5b338ffc3bcaed9ae935385268a6403fa0e5a4d086180f8abc9</code>. Encode version 2 and that program with Bech32m and the <code>tb</code> prefix. This byte pattern tests encoding only. Never fund it.</p>
+<h2 id="coordinator-options">Coordinator options</h2>
+<ul>
+<li><strong>Dedicated host utility.</strong> Build a single-input, single-output test transaction from a <a href="https://github.com/shrincsnet/web/blob/0a430c82470948bc5974f23e49e862ae7a985010/site/llms-full.txt#L250-L287">confirmed UTXO</a>. Supply the signer with the transaction and prevout data so it can derive the digest and display the amount, destination and fee. Keep the secret off the host. Review the returned witness, then run <code>testmempoolaccept</code> on the pinned node before a separate manual broadcast. Record both txid and wtxid. The txid alone omits the witness.</li>
+<li><strong>BDK interoperability.</strong> The <a href="https://github.com/shrincsnet/bdk-dev/blob/6c7e049a3416cc3ff1b635511419d62daefa0aec/examples/p2mr_signet.rs#L267-L336">example wallet</a> signs and broadcasts itself. Using it as a watch-only coordinator requires adaptation. Its <a href="https://github.com/shrincsnet/rust-miniscript-dev/blob/5365f5e14b8cd98ed564e226441faf93ed03565c/src/descriptor/mr.rs#L130-L143">proprietary PSBT input fields</a> use the prefix <code>p2mr</code>. Subtype <code>00</code> maps a control block to the raw script. Subtype <code>01</code> maps the pushed key bytes, including the type, followed by the 32-byte leaf hash to the full signature item. The <a href="https://github.com/shrincsnet/bdk-dev/blob/6c7e049a3416cc3ff1b635511419d62daefa0aec/src/p2mr/mod.rs#L369-L378">BDK signer</a> maps the default to ALL for PQC leaves. Test the fields through import, signing, export and finalization before claiming compatibility.</li>
+<li><strong>Independent fixtures.</strong> The <a href="https://github.com/shrincsnet/bitcoin-dev/blob/52785a92f5cbfa7af4be66354b151d7717b0b38f/src/test/data/shrincs_vectors.json">node verifier data</a> contains 31 positive and 12 negative records. Of the 12 signatures exactly 5,777 bytes long, five are marked invalid. Length alone cannot validate the result. <a href="https://github.com/shrincsnet/bdk-dev/blob/6c7e049a3416cc3ff1b635511419d62daefa0aec/crates/shrincs/tests/upstream_vectors.rs#L1-L18">BDK's generation tests</a> target <a href="https://github.com/SHRINCS/shrincs-bip/tree/4a01ad55578d83931ffa4b29f6a8931691725a12/vectors">the SHRINCS draft at 4a01ad5</a>, a separate check on raw key generation and signing.</li>
+</ul>
+<h2 id="follow-up-experiments">Follow-up experiments</h2>
+<ol>
+<li>Mutate the signature, amount, control byte, sibling and hash type separately. Record each rejection layer, including consensus versus relay policy. Repeat a depth-zero case in an isolated test network to demonstrate why a positive test can mislead.</li>
+<li>Compare end-to-end time and transfer size for a 5,777-byte stateless signature and a compact signature. Keep stateful signing disabled until rollback, duplicate requests and power loss have a tested reserve-before-sign strategy. A lost response gives no evidence that a leaf remains unused.</li>
+<li>Export one PSBT from the pinned BDK branch and retain its exact serialized fields. Can Kern round-trip the proprietary records without altering the chosen spend or authorizing another path?</li>
+</ol>
+<section><h2>Connected records</h2><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="seed.html" data-group="Research">
+<span class="tag">06 / Research</span><span><strong>Inside the SeedSigner prototype</strong><small>Trace the C port, the coordinator and a mismatch between fixture sets.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

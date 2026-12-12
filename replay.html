@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One byte changed the verdict · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#why-test-the-failure-first">Why test the failure first?</a><a href="#run-the-simulator">Run the simulator</a><a href="#repeat-the-node-experiment">Repeat the node experiment</a><a href="#what-this-leaves-open">What this leaves open</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/replay.md">View source ↗</a></aside>
+<article><div class="tag">03 / Test &nbsp; · &nbsp; 12 December 2026</div><h1 id="one-byte-changed-the-verdict">One byte changed the verdict</h1>
+<p>On 12 December 2026 a signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x2a to 0x2b) produced <strong>Invalid SHRINCS signature</strong>. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.</p>
+<h2 id="why-test-the-failure-first">Why test the failure first?</h2>
+<p>A positive response could come from rules that skip the signature check. This matters for a <a href="network.html">depth-zero Delving leaf</a>. Testing a corrupted copy before mining avoids confusing an already-spent input with a bad signature. The paired response supports actual enforcement on this specific path.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lab source</td>
+<td><a href="https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62">e95173e</a>, wave_43 Debug simulator on Ubuntu 24.04</td>
+</tr>
+<tr>
+<td>Node</td>
+<td><a href="https://shrincsnet.com/downloads/SHA256SUMS">52785a9 distribution</a>, Linux x86-64 archive SHA-256 <code>26d35b11cc5a2b6c8333292545bf6924bad00995a31043cf3abd8acae359e537</code></td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Network disabled in the node container, private regtest, P2MR active at height 1. Distribution was unsigned.</td>
+</tr>
+<tr>
+<td>Input</td>
+<td><code>334685de9f6828b037e6619112ded94525e078d3a28cf824a8f4fd79028e9d75:0</code> · 100,000 test sats</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>98,000 sats back to the test script. Fee 2,000 sats.</td>
+</tr>
+<tr>
+<td>Serialized size</td>
+<td>5,964 bytes, 6,246 weight units, 1,562 vB</td>
+</tr>
+<tr>
+<td>Digest</td>
+<td><code>8601f63c2640d7a79398b0056522898d0c515c18ae0057fcc1d00ca1d5d54267</code></td>
+</tr>
+<tr>
+<td>Both txids</td>
+<td><code>4bfcc75ae9e276208b113dc12a2e9f237f12218c69cf542f0ec9cdcb801872bf</code></td>
+</tr>
+<tr>
+<td>Rejected wtxid</td>
+<td><code>845d32859dc2435456d41add458b50b49d94cb353a7bdfea0531b96b41765655</code></td>
+</tr>
+<tr>
+<td>Accepted wtxid</td>
+<td><code>e0815b8519ef7ab5931405772150e88630960596618aad50aec7439d0f1f0514</code></td>
+</tr>
+<tr>
+<td>Private block</td>
+<td><code>0a76b6cd151a2ecccbbb5d025868fd3edabc5cb15f6a4933de19a0903a25ae63</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="run-the-simulator">Run the simulator</h2>
+<p>Use Linux, Python 3, CMake, Git, a C compiler, SDL2, mbedTLS, zlib and OpenSSL development headers. These instructions use the <a href="https://github.com/billerickson/Kern/pull/13">fork’s test branch history</a> including the later session regression. Run inside a disposable environment. The simulator is unsafe for real wallet data.</p>
+<pre><code class="language-bash">git clone --recursive https://github.com/billerickson/Kern.git kern-sim
+cd kern-sim
+cmake -S simulator -B simulator/build_lab -DSIM_BOARD=wave_43 \
+  -DKERN_SHRINCS_LAB=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build simulator/build_lab --target kern_simulator kern_sim_shrincs_session -j 3
+ctest --test-dir simulator/build_lab -R '^shrincs_session$' --no-tests=error --output-on-failure
+mkdir -p scratch/{sdcard,nvs,flash}
+simulator/build_lab/kern_simulator --data-dir &quot;$PWD/scratch&quot;
+</code></pre>
+<p>Use <code>scratch/sdcard</code> as the card in the <a href="start.html">walkthrough</a>. The headless test checks cancellation, changing the request after review, refusing an existing file and retrying without signing twice. It also verifies the entire serialized result. Four runs passed. This does not exercise the physical SD driver.</p>
+<h2 id="repeat-the-node-experiment">Repeat the node experiment</h2>
+<p>Use a reviewed build of the <a href="https://github.com/shrincsnet/bitcoin-dev/tree/52785a92f5cbfa7af4be66354b151d7717b0b38f">node</a> in an isolated environment. Use a fresh regtest data directory and no peer network. Start bitcoind with <code>-regtest -listen=0 -dnsseed=0 -testactivationheight=p2mr@1 -fallbackfee=0.00002</code>. Run its matching CLI against that directory.</p>
+<ol>
+<li>Confirm <code>getblockchaininfo</code> says regtest. Create a disposable wallet and mine 101 blocks to its own address. Generate a lab key and save the receive address.</li>
+<li>Use the Python coordinator’s <code>decode</code> to recover the 32-byte program. Form the descriptor <code>raw(5220&lt;program hex&gt;)</code>. Run <code>getdescriptorinfo</code> and pass the returned descriptor with checksum to <code>deriveaddresses</code>. The resulting <code>bcrt1z</code> address commits to the identical script. The separate prefixes show why the signer alone cannot identify a chain.</li>
+<li>Use <code>sendtoaddress</code> with 0.001 BTC on that private chain. Mine a block and locate the matching script with verbose <code>gettransaction</code>. Supply the actual txid and vout to the coordinator with amount 100000, fee 2000 and the same exported test address. Cancel, assert no output, repeat and sign.</li>
+<li>Inspect the signed bytes. In Python use <code>changed = bytearray(raw)</code> and <code>changed[145] ^= 1</code>. Call <code>testmempoolaccept</code> first on the changed hex, then on the original. Require the expected rejection reason and acceptance. Only inside the private chain, submit the original, mine one block and assert its txid appears in <code>getblock</code>. Fresh keys and funding produce different identifiers.</li>
+</ol>
+<h2 id="what-this-leaves-open">What this leaves open</h2>
+<p>The simulator displayed 278 ms key generation and 833 ms signing including its self-check. A second verification rounded down to 0 ms. Neither the timer resolution nor the CPU supports a device speed claim. <a href="https://github.com/billerickson/Kern/issues/5">Hardware timing</a>, live relay and independent tests of other script families remain separate experiments.</p>
+<section><h2>Connected records</h2><a class="row" href="network.html" data-group="Research">
+<span class="tag">05 / Research</span><span><strong>Two rules for one address format</strong><small>Compare Delving and HashCover, then reconstruct a spend from block 1100.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="queue.html" data-group="Open">
+<span class="tag">08 / Open</span><span><strong>Questions for the next run</strong><small>Review the evidence, take a small task or report a hardware result.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>
