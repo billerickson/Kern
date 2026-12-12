@@ -21,3 +21,11 @@ For the initial import commit, read each file from the pinned `native/slh_dsa` d
 | `slh_dsa.h` | `5baf8df175124b56edb05a54b0efe000bef98de9ea31d8de98c29f71ed2044aa` | 7,27-50,54-57,64-68,77-80 |
 | `slh_sha2.c` | `8e2f4f61bd5d171883536e75a0dbee6b8bc6f33aa811cca81909c992989c71bc` | 13-45,111-172,182-188,198-206,263-309,319-334,359-369,378-408,438-444,452-455,511-523,527-536,548-563,582-603,627-727 |
 | `slh_var.h` | `3bc85fd2d5ef55015880e99fbf045d8df7db90d8a4935bbb5ae97f4c12fe0e1f` | 52,65-71,74-78 |
+
+## SHRINCS wrapper
+
+`lab_crypto.c` adapts [native/shrincs_stateless.c](https://github.com/kdmukAI-bot/seedsigner-p2mr-prototype/blob/a153e4032cd64093a344a59dd0e264289f344bb2/native/shrincs_stateless.c), raw SHA-256 `8b2a3a7d3774e4729034f34c7b9a9339dd7ac83383e4e33b1cc8df41e26a859f`. The [prototype header](https://github.com/kdmukAI-bot/seedsigner-p2mr-prototype/blob/a153e4032cd64093a344a59dd0e264289f344bb2/native/p2mr_signer.h) defines the sizes.
+
+- Fix the tree structure to unbalanced, depth zero. Its root uses a single WOTS+C public key at height 255 and index zero. Drop the loop over additional levels. The final 16 bytes of the public key remain part of the signed message.
+- Accept only a 32-byte digest. The bound message fits in 48 bytes on the stack, so the wrapper needs no heap. Use a non-null pointer with length zero for the empty context because the portable SHA update path may call memcpy even with a zero length.
+- Require a randomizer, omit the leaf cache and progress callback, and remove the SHA hardware lock. Verify each signature before return, wipe failures with Kern’s secure_memzero and use one failure code. Only the outer transaction layer appends the sighash byte.
