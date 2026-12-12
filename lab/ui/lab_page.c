@@ -18,11 +18,16 @@
 #include <stdio.h>
 #ifdef ESP_PLATFORM
 #include <fcntl.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <unistd.h>
 #endif
 
 #define RECEIVE_PATH SD_CARD_MOUNT_POINT "/RECEIVE.TXT"
 #define REQUEST_PATH SD_CARD_MOUNT_POINT "/REQUEST.BIN"
+#define SIGNED_PATH SD_CARD_MOUNT_POINT "/SIGNED.TX"
+#define RAW_CAPACITY 6000
+#define SIGNATURE_SIZE 5777
 
 // Login-only experiment. Nothing here loads a Kern wallet, derives from a
 // mnemonic or persists a secret. The nav stack owns teardown on session lock.
@@ -39,6 +44,13 @@ static struct {
   uint8_t pk[48];
   char address[64];
   lab_request request;
+  uint8_t *raw;
+  int raw_len;
+  unsigned sign_ms;
+  unsigned verify_ms;
+#ifdef ESP_PLATFORM
+  unsigned stack_left;
+#endif
 } s;
 
 typedef enum {
@@ -46,6 +58,8 @@ typedef enum {
   GENERATE,
   SAVE_ADDRESS,
   READ_REQUEST,
+  SIGN,
+  RETRY,
   CANCEL,
   CONFIRM_EXIT
 } action_t;
@@ -95,6 +109,8 @@ static void welcome(const char *error) {
 }
 
 static void receive(const char *notice) {
+  SECURE_FREE_BUFFER(s.raw, RAW_CAPACITY);
+  s.raw_len = 0;
   secure_memzero(&s.request, sizeof(s.request));
   begin("Receive test coins");
   if (notice)
@@ -170,6 +186,10 @@ static void review(void) {
   const lab_request *req = &s.request;
   char address[64], txid[65], amounts[160];
   lab_address(req->destination, address);
+  if (!address[0]) {
+    receive("Could not display destination.");
+    return;
+  }
   for (size_t i = 0; i < sizeof(req->txid); i++)
     snprintf(txid + 2 * i, 3, "%02x", (unsigned)req->txid[i]);
   snprintf(amounts, sizeof(amounts),
@@ -187,6 +207,7 @@ static void review(void) {
   line(address, false);
   line("Check the input and address independently. One output, no change.", true);
   button("Cancel", CANCEL, false);
+  button("Sign test spend", SIGN, true);
 }
 
 static unsigned elapsed_ms(int64_t start) {
@@ -208,9 +229,67 @@ static void generate(void) {
   uint8_t root[32];
   lab_root(s.pk, root);
   lab_address(root, s.address);
+  if (!s.address[0]) {
+    secure_memzero(s.sk, sizeof(s.sk));
+    s.ready = false;
+  }
 }
 
-static void poll(lv_timer_t *timer) {
+// Sign the reviewed RAM snapshot. The card can change during review.
+static void sign_spend(void) {
+  uint8_t digest[32], randomness[16];
+  uint8_t *signature = malloc(SIGNATURE_SIZE);
+  s.raw = malloc(RAW_CAPACITY);
+  if (!signature || !s.raw || lab_digest(s.pk, &s.request, digest) != 0 ||
+      crypto_random_bytes(randomness, sizeof(randomness)) != CRYPTO_OK)
+    goto cleanup;
+
+  int64_t start = esp_timer_get_time();
+  if (lab_sign(s.sk, digest, randomness, signature) != 0)
+    goto cleanup;
+  s.sign_ms = elapsed_ms(start);
+  start = esp_timer_get_time();
+  if (lab_verify(s.pk, digest, signature) != 0)
+    goto cleanup;
+  s.verify_ms = elapsed_ms(start);
+  s.raw_len = lab_serialize(s.pk, &s.request, signature, s.raw);
+
+cleanup:
+  secure_memzero(randomness, sizeof(randomness));
+  secure_memzero(digest, sizeof(digest));
+  SECURE_FREE_BUFFER(signature, SIGNATURE_SIZE);
+#ifdef ESP_PLATFORM
+  s.stack_left = uxTaskGetStackHighWaterMark(NULL);
+#endif
+}
+
+static void export_spend(void) {
+  if (!s.raw || s.raw_len <= 0 || s.raw_len > RAW_CAPACITY) {
+    receive("Could not sign and verify. No transaction exported.");
+    return;
+  }
+  const char *error = save(SIGNED_PATH, s.raw, (size_t)s.raw_len);
+  begin(error ? "SIGNED.TX not saved" : "Saved SIGNED.TX");
+  lv_label_set_text_fmt(line("", false), "Sign  %u ms   Verify  %u ms",
+                        s.sign_ms, s.verify_ms);
+  lv_label_set_text_fmt(line("", true), "Raw transaction  %u bytes",
+                        (unsigned)s.raw_len);
+#ifdef ESP_PLATFORM
+  lv_label_set_text_fmt(line("", true), "Worker stack spare  %u bytes",
+                        s.stack_left);
+#endif
+  if (error) {
+    line(error, false);
+    button("Retry save", RETRY, true);
+    button("Discard result", CANCEL, false);
+  } else {
+    line("Signature verified here. Check the transaction on your node "
+         "before broadcast.", false);
+    button("Done", CANCEL, true);
+  }
+}
+
+static void poll_work(lv_timer_t *timer) {
   if (!s.done) {
     lv_label_set_text_fmt(s.elapsed, "%u seconds", elapsed_ms(s.started) / 1000);
     return;
@@ -218,7 +297,9 @@ static void poll(lv_timer_t *timer) {
   worker_task_wait();
   lv_timer_delete(timer);
   s.poll = NULL;
-  if (s.ready)
+  if (pending == SIGN)
+    export_spend();
+  else if (s.ready)
     receive(NULL);
   else
     welcome("Randomness or key generation failed.");
@@ -229,12 +310,15 @@ static void start(worker_task_fn_t work, const char *title) {
   s.elapsed = line("Starting...", true);
   s.done = false;
   s.started = esp_timer_get_time();
-  s.poll = lv_timer_create(poll, 200, NULL);
+  s.poll = lv_timer_create(poll_work, 200, NULL);
   if (!s.poll || !worker_task_start("shrincs", 24 * 1024, work, &s.done)) {
     if (s.poll)
       lv_timer_delete(s.poll);
     s.poll = NULL;
-    welcome("Could not start the worker.");
+    if (s.ready)
+      receive("Could not start the worker.");
+    else
+      welcome("Could not start the worker.");
   }
 }
 
@@ -252,6 +336,12 @@ static void dispatch(lv_timer_t *timer) {
     break;
   case READ_REQUEST:
     review();
+    break;
+  case SIGN:
+    start(sign_spend, "Signing test spend");
+    break;
+  case RETRY:
+    export_spend();
     break;
   case CANCEL:
     receive(NULL);
@@ -279,6 +369,7 @@ static void destroy(void) {
     worker_task_wait();
     lv_timer_delete(s.poll);
   }
+  SECURE_FREE_BUFFER(s.raw, RAW_CAPACITY);
   lv_obj_delete(s.body);
   secure_memzero(&s, sizeof(s));
 }
