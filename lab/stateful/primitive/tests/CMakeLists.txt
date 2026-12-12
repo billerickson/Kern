@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(kern_u1_host_fixture C)
+include(../../../crypto/sources.cmake)
+add_executable(u1_fixture fixture.c ../u1.c ${LAB_CRYPTO_SOURCES})
+target_include_directories(u1_fixture PRIVATE ${LAB_CRYPTO_INCLUDES})
+target_compile_features(u1_fixture PRIVATE c_std_11)
+target_compile_options(u1_fixture PRIVATE -Wall -Wextra -Werror -Wvla)
