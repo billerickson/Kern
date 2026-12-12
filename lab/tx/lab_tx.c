@@ -137,3 +137,50 @@ int lab_digest(const uint8_t pk[48], const lab_request *req,
   spend_digest(&tree, req, digest);
   return 0;
 }
+
+// Emit directly into the caller's buffer to avoid a second signature-sized
+// stack allocation. All counts and lengths are fixed by the lab policy.
+static int serialize_spend(const lab_tree *tree, const lab_request *req,
+                           const uint8_t sig[5777], uint8_t raw[6000]) {
+  uint8_t *p = raw;
+  memcpy(p, version, 4);
+  p += 4;
+  *p++ = 0; // Witness marker
+  *p++ = 1; // Witness flag
+  *p++ = 1; // Input count
+  outpoint(req, p);
+  p += 36;
+  *p++ = 0; // Empty scriptSig
+  memcpy(p, sequence, 4);
+  p += 4;
+  *p++ = 1; // Output count
+  output(req, p);
+  p += 43;
+
+  *p++ = 3;    // Witness item count
+  *p++ = 0xfd; // CompactSize(5777 + 1)
+  *p++ = 0x92;
+  *p++ = 0x16;
+  memcpy(p, sig, 5777);
+  p += 5777;
+  *p++ = 1; // Mandatory nonzero SIGHASH_ALL suffix
+  *p++ = sizeof(tree->script);
+  memcpy(p, tree->script, sizeof(tree->script));
+  p += sizeof(tree->script);
+  *p++ = 33;
+  *p++ = 0xc3; // Leaf 0xc2 with the required low bit
+  memcpy(p, tree->sibling, 32);
+  p += 32;
+  memcpy(p, locktime, 4);
+  p += 4;
+  return (int)(p - raw);
+}
+
+int lab_serialize(const uint8_t pk[48], const lab_request *req,
+                  const uint8_t sig[5777], uint8_t raw[6000]) {
+  if (!pk || !sig || sig[0] != 0xff || !raw || !valid_request(req))
+    return -1;
+  lab_tree tree;
+  policy_tree(pk, &tree);
+  return serialize_spend(&tree, req, sig, raw);
+}

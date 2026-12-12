@@ -24,4 +24,10 @@ typedef struct {
 int lab_digest(const uint8_t pk[48], const lab_request *req,
                uint8_t digest[32]);
 
+// Return 5964 bytes on success, negative on failure. The caller supplies a
+// verified stateless signature and a separate, writable 6000-byte buffer.
+// Serialization checks the signature indicator only.
+int lab_serialize(const uint8_t pk[48], const lab_request *req,
+                  const uint8_t sig[5777], uint8_t raw[6000]);
+
 #endif

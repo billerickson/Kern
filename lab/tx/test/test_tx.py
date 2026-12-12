@@ -63,6 +63,22 @@ def reference_digest(pk, req):
     )
 
 
+def compact(data):
+    n = len(data)
+    return (bytes([n]) if n < 253 else struct.pack("<BH", 253, n)) + data
+
+
+def reference_tx(pk, req, sig):
+    script, _, sibling, _ = policy(pk)
+    prev, _, output = tx_parts(req)
+    return (
+        struct.pack("<IBBB", 2, 0, 1, 1)
+        + prev + struct.pack("<BIB", 0, 0xfffffffd, 1) + output
+        + b"\x03" + compact(sig + b"\x01") + compact(script)
+        + compact(b"\xc3" + sibling) + struct.pack("<I", 0)
+    )
+
+
 class LabTx(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -77,6 +93,9 @@ class LabTx(unittest.TestCase):
         cls.codec.lab_root.argtypes = [c.c_void_p, c.c_void_p]
         cls.codec.lab_root.restype = None
         cls.codec.lab_digest.argtypes = [c.c_void_p, c.POINTER(Request), c.c_void_p]
+        cls.codec.lab_serialize.argtypes = [
+            c.c_void_p, c.POINTER(Request), c.c_void_p, c.c_void_p
+        ]
 
     def test_commitment(self):
         orders = set()
@@ -89,7 +108,6 @@ class LabTx(unittest.TestCase):
             self.assertEqual(result.raw, root)
         self.assertEqual(orders, {True, False})
 
-
     def test_digest(self):
         pk = bytes(range(48))
         req = sample()
@@ -97,6 +115,19 @@ class LabTx(unittest.TestCase):
             digest = c.create_string_buffer(32)
             self.assertEqual(self.codec.lab_digest(pk, req, digest), 0)
             self.assertEqual(digest.raw, reference_digest(pk, req))
+
+    def test_serialize(self):
+        pk = bytes(range(48))
+        req = sample()
+        sig = b"\xff" + bytes(range(256)) * 22 + bytes(144)
+        raw = c.create_string_buffer(b"\x55" * 6000, 6000)
+        for bad in (None, bytes(5777), b"\xfe" + sig[1:]):
+            self.assertLess(self.codec.lab_serialize(pk, req, bad, raw), 0)
+            self.assertEqual(raw.raw, b"\x55" * 6000)
+        n = self.codec.lab_serialize(pk, req, sig, raw)
+        self.assertEqual(n, 5964)
+        self.assertEqual(raw.raw[:n], reference_tx(pk, req, sig))
+        self.assertEqual(raw.raw[n:], b"\x55" * 36)
 
     def test_invalid_request(self):
         pk = bytes(range(48))
@@ -112,6 +143,10 @@ class LabTx(unittest.TestCase):
                 digest = c.create_string_buffer(32)
                 self.assertLess(self.codec.lab_digest(pk, req, digest), 0)
                 self.assertEqual(digest.raw, bytes(32))
+                buf = c.create_string_buffer(6000)
+                sig = b"\xff" + bytes(5776)
+                self.assertLess(self.codec.lab_serialize(pk, req, sig, buf), 0)
+                self.assertEqual(buf.raw, bytes(6000))
 
 
 if __name__ == "__main__":
