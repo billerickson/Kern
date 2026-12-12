@@ -47,10 +47,23 @@ static void efuse_load(void) {
     FILE *f = fopen(path, "rb");
     if (!f)
         return;
-    if (fread(s_provisioned, sizeof(s_provisioned[0]), SIM_EFUSE_BLOCKS, f) ==
-        SIM_EFUSE_BLOCKS)
-        fread(s_purpose, sizeof(s_purpose[0]), SIM_EFUSE_BLOCKS, f);
+    /* Keep both defaults on a short read. Loading flags alone could mark a
+     * block provisioned while leaving it with a different key purpose. */
+    unsigned char provisioned[sizeof(s_provisioned)];
+    esp_efuse_purpose_t purpose[SIM_EFUSE_BLOCKS];
+    bool complete = fread(provisioned, sizeof(provisioned), 1, f) == 1 &&
+                    fread(purpose, sizeof(purpose), 1, f) == 1;
     fclose(f);
+    if (!complete)
+        return;
+
+    /* Validate the saved flags before using them as bool objects. */
+    for (size_t i = 0; i < sizeof(provisioned); i++) {
+        if (provisioned[i] > 1)
+            return;
+    }
+    memcpy(s_provisioned, provisioned, sizeof(s_provisioned));
+    memcpy(s_purpose, purpose, sizeof(s_purpose));
 }
 
 static void efuse_save(void) {
