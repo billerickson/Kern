@@ -96,6 +96,10 @@ class LabTx(unittest.TestCase):
         cls.codec.lab_serialize.argtypes = [
             c.c_void_p, c.POINTER(Request), c.c_void_p, c.c_void_p
         ]
+        cls.codec.replay.argtypes = [
+            c.c_void_p, c.c_void_p, c.POINTER(Request),
+            c.c_void_p, c.c_void_p, c.c_void_p
+        ]
 
     def test_commitment(self):
         orders = set()
@@ -128,6 +132,39 @@ class LabTx(unittest.TestCase):
         self.assertEqual(n, 5964)
         self.assertEqual(raw.raw[:n], reference_tx(pk, req, sig))
         self.assertEqual(raw.raw[n:], b"\x55" * 36)
+
+    def test_block_1100(self):
+        # One confirmed self-spend. The prevout amount comes from the explorer.
+        tx = bytes.fromhex((HERE / "block1100.hex").read_text())
+        txid = "ef816ad593120fe63e892e59236e964fd4b6401595013e02707ec5826c805a09"
+        wtxid = "dc891d54b7c6bc1efe2b7bc3c2dda3042a78cc79a90cca6220cebd7ba0d7d897"
+        base = tx[:4] + tx[6:92] + tx[-4:]
+        self.assertEqual(h(h(base))[::-1].hex(), txid)
+        self.assertEqual(h(h(tx))[::-1].hex(), wtxid)
+        self.assertEqual(len(base) * 3 + len(tx), 6246)
+        self.assertEqual(tx[92:96], bytes.fromhex("03fd9216"))
+        req = Request(vout=0, amount=4_583_293, fee=2_925)
+        req.txid[:] = tx[7:39][::-1]
+        req.destination[:] = tx[60:92]
+        self.assertEqual(req.amount - req.fee, int.from_bytes(tx[49:57], "little"))
+        sig = tx[96:5873]
+        self.assertEqual(tx[5873:5877], bytes.fromhex("01333101"))
+        pk = tx[5877:5925]
+        self.assertEqual(tx[5925:5928], bytes.fromhex("ac21c3"))
+        sibling = tx[5928:-4]
+        digest, raw = c.create_string_buffer(32), c.create_string_buffer(6000)
+        n = self.codec.replay(pk, sibling, req, sig, digest, raw)
+        self.assertEqual(n, len(tx))
+        self.assertEqual(raw.raw[:n], tx)
+        self.assertEqual(
+            digest.raw.hex(),
+            "b3f99067be8568b1d2a3871cb135bb96c5aef8c2a1c2742504b5b84f4ebfc696",
+        )
+        # The control path is part of the spent script and hence the digest.
+        local = c.create_string_buffer(32)
+        self.assertEqual(self.codec.lab_digest(pk, req, local), 0)
+        self.assertNotEqual(local.raw, digest.raw)
+        self.assertLess(self.codec.replay(pk, bytes(32), req, sig, digest, raw), 0)
 
     def test_invalid_request(self):
         pk = bytes(range(48))
