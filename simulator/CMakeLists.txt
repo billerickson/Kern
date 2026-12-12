@@ -613,3 +613,18 @@ if(NOT APPLE)
     add_test(NAME scan_registry COMMAND kern_sim_scan_registry)
     set_tests_properties(scan_registry PROPERTIES TIMEOUT 30)
 endif()
+
+if(KERN_SHRINCS_LAB AND NOT APPLE)
+    add_executable(kern_sim_shrincs_session
+        ../lab/ui/test/session.c
+        ../components/secure_memory/secure_memory.c
+        $<TARGET_OBJECTS:kern_sim_runtime>)
+    foreach(prop INCLUDE_DIRECTORIES COMPILE_DEFINITIONS COMPILE_OPTIONS LINK_LIBRARIES LINK_OPTIONS)
+        get_target_property(session_${prop} kern_simulator ${prop})
+        set_property(TARGET kern_sim_shrincs_session PROPERTY ${prop} "${session_${prop}}")
+    endforeach()
+    target_compile_options(kern_sim_shrincs_session PRIVATE -UNDEBUG)
+    target_link_options(kern_sim_shrincs_session PRIVATE -Wl,--wrap=lab_sign)
+    add_test(NAME shrincs_session COMMAND kern_sim_shrincs_session)
+    set_tests_properties(shrincs_session PROPERTIES TIMEOUT 30)
+endif()
