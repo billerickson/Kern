@@ -1,4 +1,5 @@
 """Disposable private chain only. No arguments for keys, RPC or wallet files."""
+import argparse
 import ctypes as c
 from decimal import Decimal
 import json
@@ -82,7 +83,7 @@ def node_result(raw, req, size, weight):
                 raw_bytes=size, fee=req.fee, changed_wtxid=bad["wtxid"], rejection=reason)
 
 
-def trial():
+def trial(sequence):
     info = rpc("getblockchaininfo")
     require(info["chain"] == "regtest" and info["blocks"] == 0, "require fresh regtest")
     refusal_control()
@@ -114,7 +115,19 @@ def trial():
     index, = [o["n"] for o in outputs if o["scriptPubKey"]["hex"] == script]
     amount = 100000
     trace, spends = [], []
-    for step, (size, weight) in enumerate([(735, 1017), (735, 1017), (5964, 6246)]):
+
+    def state():
+        record = slot.read()
+        require(slot.pending is None and record in (prefix + b"\0", prefix + b"\1", prefix + b"X"),
+                "unknown reservation state")
+        return {0: "0", 1: "1", ord("X"): "exhausted"}[record[-1]]
+
+    # Each entry names the expected compact counter, or a stateless operation.
+    order = [0, 1, None] if sequence == "k13" else [None, 0, None, 1, None, None]
+    for expected in order:
+        size, weight = (5964, 6246) if expected is None else (735, 1017)
+        before = state()
+        require(before == ["0", "1", "exhausted"][len(trace)], "state before operation")
         coin = rpc("gettxout", prev, str(index))
         require(coin["confirmations"] > 0 and coin["scriptPubKey"]["hex"] == script
                 and sats(coin["value"]) == amount, "prevout mismatch")
@@ -126,7 +139,7 @@ def trial():
                 and digest.raw == reference_digest(pk, req), "sighash")
 
         def compact(counter):
-            require(counter == step and slot.pending is None and
+            require(counter == expected == len(trace) and slot.pending is None and
                     slot.read() == prefix + [b"\1", b"X"][counter], "reservation order")
             trace.append(counter)
             result = c.create_string_buffer(548)
@@ -134,24 +147,31 @@ def trial():
             require(result.raw[0] == 254 and result.raw[17] == 1-counter, "wrong leaf")
             return result.raw
 
-        if step < 2:
+        if expected is not None:
             sig = owner.sign(compact)
         else:
-            require(trace == [0, 1] and len(spends) == 2 and slot.read() == prefix + b"X",
-                    "exhaustion unconfirmed")
-            refuse(owner)
+            if before == "exhausted":
+                require(trace == [0, 1] and sum(t["leaf"] is not None for t in spends) == 2,
+                        "exhaustion unconfirmed")
+                refuse(owner)
             result = c.create_string_buffer(5777)
             require(lib.lab_sign(sk, digest, os.urandom(16), result) == 0
                     and lib.lab_verify(pk, digest, result) == 0 and result.raw[0] == 255,
                     "stateless signature")
             sig = result.raw
+        after = state()
+        require(after == (before if expected is None else ["1", "exhausted"][expected]),
+                "unexpected state transition")
         raw = reference_tx(pk, req, sig)
         require(raw[96:96+len(sig)] == sig, "signature offset")
         report = node_result(raw, req, size, weight)
         report.update(prevout=f"{prev}:{index}", input_sats=amount, digest=digest.raw.hex(),
-                      signature_bytes=len(sig), leaf=sig[17] if step < 2 else None)
+                      signature_bytes=len(sig), leaf=sig[17] if expected is not None else None)
+        if sequence == "mixed":
+            report.update(before=before, after=after)
         spends.append(report)
         prev, index, amount = report["txid"], 0, amount - req.fee
+    require(trace == [0, 1] and state() == "exhausted", "final reservations")
     owner.close()
     last = rpc("gettxout", prev, "0")
     require(last["scriptPubKey"]["hex"] == script and sats(last["value"]) == amount,
@@ -160,6 +180,9 @@ def trial():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("sequence", choices=["k13", "mixed"], nargs="?", default="k13")
+    args = parser.parse_args()
     require(os.geteuid() != 0 and set(os.listdir("/sys/class/net")) == {"lo"},
             "use the isolated runner")
     require(Path("/tmp/data").is_dir() and not list(Path("/tmp/data").iterdir()),
@@ -168,7 +191,7 @@ if __name__ == "__main__":
                            "-dnsseed=0", "-testactivationheight=p2mr@1", "-fallbackfee=0.00002",
                            "-printtoconsole=0"], stdout=subprocess.DEVNULL) as node:
         try:
-            report = trial()
+            report = trial(args.sequence)
         finally:
             node.terminate()
             try:

@@ -5,6 +5,11 @@ cd "$(dirname "$0")/../../.."
 archive=$(realpath -- "${1:?pass the 52785a9 x86_64 Linux .tar.gz}")
 test -f "$archive"
 image=${2:-kern-lab-sim:local}
+sequence=${3:-k13}
+if [[ $# -gt 3 || ( $sequence != k13 && $sequence != mixed ) ]]; then
+  echo "usage: run.sh ARCHIVE [IMAGE [k13|mixed]]" >&2
+  exit 2
+fi
 exec docker run --rm --pull never --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --user 65534:65534 --ulimit core=0 \
   --tmpfs /tmp:rw,exec,nosuid,mode=1777,size=512m -e HOME=/tmp \
@@ -18,5 +23,5 @@ exec docker run --rm --pull never --network none --read-only --cap-drop ALL \
   cc -std=gnu11 -O2 -Wall -Werror -fPIC -shared lab/tx/test/host.c \
     lab/stateful/primitive/u1.c lab/crypto/{lab_crypto,slh_dsa/{sha2_256,slh_dsa,slh_sha2}}.c \
     -lcrypto -o /tmp/lab.so
-  exec timeout 120 python3 -BS -m lab.stateful.regtest.check
-'
+  exec timeout 120 python3 -BS -m lab.stateful.regtest.check "$1"
+' regtest "$sequence"
