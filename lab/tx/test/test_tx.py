@@ -1,5 +1,6 @@
 """Run with python3 lab/tx/test/test_tx.py. Requires cc and OpenSSL headers."""
 
+import argparse
 import ctypes as c
 from hashlib import sha256
 from pathlib import Path
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
+NODE_SRC = None
 
 
 def h(data):
@@ -164,6 +166,16 @@ class LabTx(unittest.TestCase):
         local = c.create_string_buffer(32)
         self.assertEqual(self.codec.lab_digest(pk, req, local), 0)
         self.assertNotEqual(local.raw, digest.raw)
+        if NODE_SRC:
+            with tempfile.TemporaryDirectory() as work:
+                check = Path(work) / "node"
+                subprocess.run([
+                    "c++", "-std=c++20", "-DDISABLE_OPTIMIZED_SHA256",
+                    "-I", NODE_SRC, HERE / "node.cpp",
+                    NODE_SRC / "crypto/sha256.cpp", NODE_SRC / "crypto/shrincs.cpp",
+                    "-o", check,
+                ], check=True)
+                subprocess.run([check], input=pk + digest.raw + sig + local.raw, check=True)
         self.assertLess(self.codec.replay(pk, bytes(32), req, sig, digest, raw), 0)
 
     def test_invalid_request(self):
@@ -187,4 +199,8 @@ class LabTx(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--node-src", type=Path)
+    opts, rest = parser.parse_known_args()
+    NODE_SRC = opts.node_src
+    unittest.main(argv=[__file__] + rest)
