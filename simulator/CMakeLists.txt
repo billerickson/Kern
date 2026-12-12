@@ -552,6 +552,13 @@ if(NOT APPLE)
     target_link_options(kern_simulator PRIVATE -Wl,--wrap=free -Wl,--wrap=realloc)
 endif()
 
+if(KERN_SHRINCS_LAB)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/../lab/lab.cmake)
+    target_sources(kern_simulator PRIVATE ${LAB_SOURCES})
+    target_include_directories(kern_simulator PRIVATE ${LAB_INCLUDES})
+    target_compile_definitions(kern_simulator PRIVATE KERN_SHRINCS_LAB=1)
+endif()
+
 # Reuse the real application/platform objects in lifecycle regression tests.
 get_target_property(cleanup_runtime_sources kern_simulator SOURCES)
 list(REMOVE_ITEM cleanup_runtime_sources
