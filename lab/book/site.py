@@ -15,14 +15,18 @@ if any(OUT.iterdir()):
 REPO = "https://github.com/billerickson/Kern"
 # ID, slug, group, title, abstract, related records.
 records = [
+    ("11", "tap", "Article", "What happens when you tap Sign?",
+     "Follow 120 bytes from the SD card to a mined transaction, including a failed save.", "start port replay order"),
+    ("12", "order", "Article", "Do the small signatures have to go first?",
+     "Explore six spends from one address and see when a one-time leaf gets used.", "compact identity tap queue"),
     ("01", "start", "Guide", "Sign a disposable test spend",
-     "Move one request across the air gap and check the signed transaction.", "build replay port"),
+     "Move one request across the air gap and check the signed transaction.", "build replay port tap"),
     ("02", "build", "Guide", "Boot the 4.3-inch board",
      "Identify the silicon, verify the package and plan a return to stock.", "start forks queue"),
     ("03", "replay", "Test", "One byte changed the verdict",
      "Reproduce the simulator run and the two results from a private node.", "network port compact queue"),
     ("10", "compact", "Test", "Two compact spends, then stateless",
-     "Use both one-time leaves on one U1 address and compare fees after exhaustion.", "identity replay queue"),
+     "Use both one-time leaves on one U1 address and compare fees after exhaustion.", "identity replay order queue"),
     ("04", "port", "Design", "What belongs in a Kern port?",
      "Follow the 120-byte request through review, signature and export.", "identity network replay"),
     ("09", "identity", "Test", "Verification can outlive a signing rule",
@@ -55,11 +59,35 @@ def row(record):
 <span class="tag">{num} / {group}</span><span><strong>{title}</strong><small>{desc}</small></span>
 <span class="arrow">↗</span></a>'''
 
+def mixed_spends():
+    path = BASE.parent / "stateful/regtest/results/mixed-first.json"
+    spends = json.loads(path.read_text())["spends"]
+    rows = []
+    for i, (tx, leaf) in enumerate(zip(spends, [None, 1, None, 0, None, None], strict=True), 1):
+        if tx["leaf"] != leaf:
+            raise ValueError(f"Unexpected leaf in spend {i}")
+        mode = "Stateless" if leaf is None else f"Compact · leaf {leaf}"
+        amount, fee = tx["input_sats"], tx["fee"]
+        before, after = escape(tx["before"]), escape(tx["after"])
+        expanded = " open" if i == 1 else ""
+        rows.append(f"""<details{expanded}>
+<summary>{i} · {mode}<strong>{amount-fee:,} sats left</strong></summary>
+<p>Counter {before} → {after}<br>
+{amount:,} in − {fee:,} fee = {amount-fee:,} test sats out<br>
+{tx['signature_bytes']:,} signature bytes · {tx['vsize']:,} vB</p></details>""")
+    return '<div class="spends">' + "".join(rows) + '</div>'
+
+
 search = {}
 for num, slug, group, title, desc, links in records:
     source = (BASE / (slug + ".md")).read_text()
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
     html = md.convert(source)
+    if slug == "order":
+        marker = "<!-- mixed-spends -->"
+        if html.count(marker) != 1:
+            raise ValueError("Missing or duplicated spend sequence")
+        html = html.replace(marker, mixed_spends())
     html = html.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
     toc = "".join(f'<a href="#{t["id"]}">{t["name"]}</a>' for t in md.toc_tokens[0]["children"])
     related = "".join(row(by_slug[x]) for x in links.split())
@@ -74,7 +102,7 @@ options = "".join(f'<option>{x}</option>' for x in dict.fromkeys(r[2] for r in r
 page("index", "Research notebook", f'''<main class="shell">
 <section class="hero"><div><p class="tag">ESP32-P4 &nbsp; / &nbsp; SHRINCSnet &nbsp; / &nbsp; Lab 0.2</p>
 <h1>Signing with<br>SHRINCS on Kern<span>.</span></h1>
-<p class="intro">An independent experiment with a hash-based Bitcoin signature, an air-gapped signer and one test spend.</p>
+<p class="intro">Follow a test spend through an air-gapped signer, compare signature sizes and explore the evidence behind each decision.</p>
 <div class="actions"><a class="primary" href="start.html">Try the signing flow →</a><a href="build.html">Get firmware ↓</a></div>
 </div><div class="plate"><div class="platehead"><span>Test 03</span><span>Private regtest</span></div>
 <h2>One bit flipped</h2>
