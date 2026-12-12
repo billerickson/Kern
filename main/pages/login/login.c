@@ -19,6 +19,9 @@
 #include "login_scan.h"
 #include "login_settings.h"
 #include <bsp/pmic.h>
+#ifdef KERN_SHRINCS_LAB
+#include "lab/ui/lab_page.h"
+#endif
 
 static struct {
   ui_menu_t *menu;
@@ -87,6 +90,9 @@ static void login_nav_create(lv_obj_t *parent, void (*return_cb)(void),
                               new_mnemonic_cb);
   ui_menu_add_entry_with_icon(s.menu, LV_SYMBOL_SETTINGS, "Settings",
                               settings_cb);
+#ifdef KERN_SHRINCS_LAB
+  ui_menu_add_entry(s.menu, "SHRINCSnet lab", lab_page_open);
+#endif
 
   // Visual hierarchy: Load / New Mnemonic are the primary actions (orange
   // outline); everything below is utility, rendered with the secondary style so

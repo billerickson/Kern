@@ -10,15 +10,24 @@ list(FILTER SOURCES EXCLUDE REGEX ".*/qr/test/.*")
 include(${CMAKE_CURRENT_LIST_DIR}/../cmake/boards.cmake)
 kern_board_detect_from_kconfig()
 
+if(KERN_SHRINCS_LAB)
+    include(${CMAKE_CURRENT_LIST_DIR}/../lab/lab.cmake)
+endif()
+
 idf_component_register(
-    SRCS ${SOURCES}
+    SRCS ${SOURCES} ${LAB_SOURCES}
     INCLUDE_DIRS .
+    PRIV_INCLUDE_DIRS ${LAB_INCLUDES}
     PRIV_REQUIRES lvgl ${KERN_BOARD_TOUCH} k_quirc esp_timer ${KERN_BOARD_REQUIRES}
                   libwally-core cUR sd_card bbqr deflate_codec video spiffs
                   nvs_flash efuse esp_hw_support esp_app_format mbedtls bip138
                   esp_driver_ppa app_update bootloader_support secure_memory bsp_common
                   bus_timeout spi_flash
 )
+
+if(KERN_SHRINCS_LAB)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE KERN_SHRINCS_LAB=1)
+endif()
 
 # Ignoring a warn_unused_result return is a build error, not a warning. The
 # k_quirc and cUR entry points carry the attribute and report failure that way
