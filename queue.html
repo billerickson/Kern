@@ -23,6 +23,11 @@
 <td>Test an intentional restore mismatch before any future backup feature.</td>
 </tr>
 <tr>
+<td>Must a signer spend both compact leaves first?</td>
+<td><a href="order.html">K14</a> used stateless signatures before, between and after the compact spends on two fresh chains.</td>
+<td>What evidence would a device need to show a reliable remaining count after restart? See <a href="https://github.com/billerickson/Kern/issues/19">#19</a>.</td>
+</tr>
+<tr>
 <td>Can one U1 key use both signature forms?</td>
 <td><a href="compact.html">K13</a> mined two compact spends and one stateless spend per run on two private chains.</td>
 <td><a href="https://github.com/billerickson/Kern/issues/19">K11</a> remains open. What establishes that a recovered counter corresponds to an unused leaf?</td>
@@ -39,7 +44,7 @@
 </tr>
 <tr>
 <td>Can changing the card change approval?</td>
-<td><a href="https://github.com/billerickson/Kern/pull/13">Session regression</a> changed index 5 to 4 after review. The exported spend still signed 5.</td>
+<td><a href="tap.html">Simulator walkthrough</a> covers the <a href="https://github.com/billerickson/Kern/pull/13">session regression</a> that changed index 5 to 4 after review. The exported spend still signed 5.</td>
 <td>Test physical card removal and partial writes in <a href="https://github.com/billerickson/Kern/issues/5">#5</a>.</td>
 </tr>
 <tr>

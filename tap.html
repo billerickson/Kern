@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What happens when you tap Sign? · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#what-crossed-the-air-gap">What crossed the air gap?</a><a href="#which-request-gets-signed">Which request gets signed?</a><a href="#why-did-120-bytes-turn-into-5964">Why did 120 bytes turn into 5,964?</a><a href="#does-retry-save-sign-again">Does Retry save sign again?</a><a href="#what-does-saved-prove">What does “Saved” prove?</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/tap.md">View source ↗</a></aside>
+<article><div class="tag">11 / Article &nbsp; · &nbsp; 12 December 2026</div><h1 id="what-happens-when-you-tap-sign">What happens when you tap Sign?</h1>
+<p>The most revealing word on Kern's review screen is <strong>unverified</strong>. It sits beside the input amount. The signer can check the arithmetic, construct a transaction and verify its own signature. It still needs someone with a view of the chain to check that the coins are there.</p>
+<p>These screens follow one disposable spend in the Lab 0.2 simulator. The 815 ms signing time was measured on the host computer. We still need a measurement from the ESP32-P4.</p>
+<div class="screens pair walkthrough"><img alt="Review test spend showing 100,000 sats in, a 2,000 sat fee and 98,000 sats sent" src="screens/review.png"><img alt="Saved SIGNED.TX showing a locally verified signature and a 5,964-byte transaction" src="screens/signed.png"></div>
+
+<h2 id="what-crossed-the-air-gap">What crossed the air gap?</h2>
+<p>Kern had already created a temporary key and displayed a receive address. The host put a small file called <code>REQUEST.BIN</code> on the microSD card. It occupied just 120 bytes.</p>
+<p>Those bytes identify an earlier transaction and one of its outputs, state the amount and fee, and specify where the spend comes from and where it goes. Kern checks that the source matches the current session. The <a href="port.html#the-120-byte-request">file layout</a> gives the host no field for a precomputed message to sign. Kern computes that message itself.</p>
+<p>The screen shows output index 0 and an input of 100,000 test sats. Subtract the 2,000-sat fee and the recipient gets 98,000. That accounts for everything. This experiment has one recipient and no change output. The signer can do that subtraction even if the host supplied the wrong input amount. That is why we also <a href="start.html#2-check-the-network-and-fund-once">check the original output on a node</a>.</p>
+<h2 id="which-request-gets-signed">Which request gets signed?</h2>
+<p>There is a gap between reading the card and tapping the button. What if the contents change during that gap?</p>
+<p>In a separate simulator test, the screen showed <strong>output 5</strong>. We changed the request on the simulated card to <strong>output 4</strong> while the review screen was open. Kern signed the copy it had already shown. The test verified the signature for output 5 and reconstructed the entire exported transaction. All 5,964 bytes matched.</p>
+<p>We also tapped <strong>Cancel</strong> before signing in that test. The signer had been called zero times and there was no signed file. These checks ran twice in a fresh Debug simulator build. The <a href="https://github.com/billerickson/Kern/blob/19ea6736c54466acab5b4d2df6d5f99606d1a72e/lab/ui/test/session.c">session test</a> uses a synthetic input, separate from the transaction pictured above.</p>
+<h2 id="why-did-120-bytes-turn-into-5964">Why did 120 bytes turn into 5,964?</h2>
+<p>The request is a set of instructions. The return file is a complete transaction. After approval, <a href="https://github.com/billerickson/Kern/blob/19ea6736c54466acab5b4d2df6d5f99606d1a72e/lab/ui/lab_page.c#L238-L276">Kern's worker</a> computes the digest, signs it, verifies the signature locally and assembles the transaction.</p>
+<p>The signature alone takes <strong>5,777 bytes</strong>. The other 187 bytes cover the transaction, script, proof of the chosen script path and the fields needed to parse them. That large signature explains why we were interested in a <a href="order.html">548-byte alternative</a>.</p>
+<h2 id="does-retry-save-sign-again">Does Retry save sign again?</h2>
+<p>We put an existing file in the way of the export. Kern left it intact. Once the test removed that file and tapped <strong>Retry save</strong>, the transaction appeared. We counted calls to the signing function across both attempts. The total stayed at <strong>one</strong>.</p>
+<p>That distinction matters when designing a signer with one-time signing leaves. A second attempt to save a file should have no reason to consume another signing opportunity. This particular test used the stateless signer and kept the session alive throughout.</p>
+<h2 id="what-does-saved-prove">What does “Saved” prove?</h2>
+<p>It means the local verification and file write with immediate readback succeeded. The host still needs to check the transaction against the original request, and the node needs to evaluate it against its own chain.</p>
+<p>For the pictured spend, the <a href="replay.html">private node</a> rejected a copy with one signature bit changed, accepted the original and mined it locally. Physical card removal, ESP32-P4 signing time and public network relay remain open. The <a href="start.html">hands-on guide</a> separates those checks so a board tester can tell us exactly how far they got.</p>
+<section><h2>Connected records</h2><a class="row" href="start.html" data-group="Guide">
+<span class="tag">01 / Guide</span><span><strong>Sign a disposable test spend</strong><small>Move one request across the air gap and check the signed transaction.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">
+<span class="tag">04 / Design</span><span><strong>What belongs in a Kern port?</strong><small>Follow the 120-byte request through review, signature and export.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="order.html" data-group="Article">
+<span class="tag">12 / Article</span><span><strong>Do the small signatures have to go first?</strong><small>Explore six spends from one address and see when a one-time leaf gets used.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>

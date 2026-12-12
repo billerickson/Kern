@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do the small signatures have to go first? · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#why-we-tried-the-expensive-option">Why we tried the expensive option</a><a href="#follow-the-six-spends">Follow the six spends</a><a href="#what-the-counter-alone-cannot-tell-us">What the counter alone cannot tell us</a><a href="#when-might-the-choice-matter">When might the choice matter?</a><a href="#the-question-a-wallet-still-has-to-answer">The question a wallet still has to answer</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/order.md">View source ↗</a></aside>
+<article><div class="tag">12 / Article &nbsp; · &nbsp; 12 December 2026</div><h1 id="do-the-small-signatures-have-to-go-first">Do the small signatures have to go first?</h1>
+<p>On the third spend, the signer had one small signature left. We deliberately chose the large one. The interesting moment came on spend four. <strong>Could we still use the last small signature?</strong></p>
+<p>Yes. A private node accepted it and mined it. Then it mined two more large signatures from the same address. We repeated the whole sequence with a fresh key and got the same result.</p>
+<h2 id="why-we-tried-the-expensive-option">Why we tried the expensive option</h2>
+<p>Our experimental U1 key has two ways to sign. The compact, stateful path uses one of two one-time signing leaves. A leaf is a signing opportunity the device must keep track of. The larger, stateless path needs the secret key but does not draw from that pair. Both paths use the same public key.</p>
+<p>Our <a href="compact.html">first experiment</a> used both small signatures immediately. It showed that the large one worked afterward. That left a practical question open. Can a signer use the stateless path today and still have both compact opportunities later in the same session?</p>
+<p>To find out, we sent a single test output back to the same address six times. Each spend paid a fee and created the output for the next one. Each had a different message to sign. Only a private test chain was involved. <strong>Lab 0.2 on the device offers stateless signing only.</strong></p>
+<h2 id="follow-the-six-spends">Follow the six spends</h2>
+<p>We started with 100,000 test sats. Open a spend to follow the amount, signature size and model state in the <a href="https://github.com/billerickson/Kern/blob/9878ce92dea69b1d9d87ab8207cbee5fde7573c7/lab/stateful/regtest/results/mixed-first.json">first run</a>. The counter names the next reservation. Counter 0 uses leaf 1, then counter 1 uses leaf 0.</p>
+<div class="spends"><details open>
+<summary>1 · Stateless<strong>96,876 sats left</strong></summary>
+<p>Counter 0 → 0<br>
+100,000 in − 3,124 fee = 96,876 test sats out<br>
+5,777 signature bytes · 1,562 vB</p></details><details>
+<summary>2 · Compact · leaf 1<strong>96,366 sats left</strong></summary>
+<p>Counter 0 → 1<br>
+96,876 in − 510 fee = 96,366 test sats out<br>
+548 signature bytes · 255 vB</p></details><details>
+<summary>3 · Stateless<strong>93,242 sats left</strong></summary>
+<p>Counter 1 → 1<br>
+96,366 in − 3,124 fee = 93,242 test sats out<br>
+5,777 signature bytes · 1,562 vB</p></details><details>
+<summary>4 · Compact · leaf 0<strong>92,732 sats left</strong></summary>
+<p>Counter 1 → exhausted<br>
+93,242 in − 510 fee = 92,732 test sats out<br>
+548 signature bytes · 255 vB</p></details><details>
+<summary>5 · Stateless<strong>89,608 sats left</strong></summary>
+<p>Counter exhausted → exhausted<br>
+92,732 in − 3,124 fee = 89,608 test sats out<br>
+5,777 signature bytes · 1,562 vB</p></details><details>
+<summary>6 · Stateless<strong>86,484 sats left</strong></summary>
+<p>Counter exhausted → exhausted<br>
+89,608 in − 3,124 fee = 86,484 test sats out<br>
+5,777 signature bytes · 1,562 vB</p></details></div>
+
+<p>The first and third spends left the counter where they found it. Spends two and four used one leaf each. Before both remaining spends, the model refused a compact request. The experiment then explicitly requested a stateless signature each time.</p>
+<h2 id="what-the-counter-alone-cannot-tell-us">What the counter alone cannot tell us</h2>
+<p>The stateless signing function never receives the model's counter. Seeing the same number afterward would have been easy. The stronger evidence came when the compact signer actually used the remaining leaf and the node checked the result.</p>
+<p>For every spend we gave the node a copy with a changed signature first. All twelve changed copies across both runs failed with <strong>Invalid SHRINCS signature</strong>. The node mined all twelve originals. A separate check caught a deliberately swapped pair of leaf labels in a copy of the report, even though the fees still added up.</p>
+<h2 id="when-might-the-choice-matter">When might the choice matter?</h2>
+<p>At our fixed rate of two test sats per virtual byte, each compact spend cost 510 sats and each stateless spend cost 3,124. Together they cost <strong>13,516 test sats</strong>. Six stateless spends of the same shape would cost 18,744. That second figure is arithmetic. We did not run a third chain for it.</p>
+<p>At a constant rate, moving the two discounts around would make no difference to the total. At different rates it could. For example, saving 1,307 virtual bytes would save 1,307 sats at one sat per virtual byte and 6,535 at five. Those are illustrative rates. The experiment makes no prediction about future fees.</p>
+<h2 id="the-question-a-wallet-still-has-to-answer">The question a wallet still has to answer</h2>
+<p>The host kept one session alive throughout. Every spend had a known starting state. A device that restarts with an earlier counter faces a different question. Has the corresponding leaf already been used? A successful transaction cannot settle that from the counter alone.</p>
+<p>That is why <a href="https://github.com/billerickson/Kern/issues/19">recovery remains open</a>. These runs support a choice of signing order within one live session. They give us no reason to enable stateful resume on a board.</p>
+<p><a href="https://github.com/billerickson/Kern/issues/31">Read the original prediction</a>, <a href="https://github.com/billerickson/Kern/blob/9878ce92dea69b1d9d87ab8207cbee5fde7573c7/lab/stateful/regtest/results/mixed-repeat.json">inspect the second run</a> or <a href="https://github.com/billerickson/Kern/tree/master/lab/stateful/regtest#k14--change-the-order">repeat the experiment</a>.</p>
+<section><h2>Connected records</h2><a class="row" href="compact.html" data-group="Test">
+<span class="tag">10 / Test</span><span><strong>Two compact spends, then stateless</strong><small>Use both one-time leaves on one U1 address and compare fees after exhaustion.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="identity.html" data-group="Test">
+<span class="tag">09 / Test</span><span><strong>Verification can outlive a signing rule</strong><small>Compare the legacy U0 example with R1 depth-one signing and recovery.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="tap.html" data-group="Article">
+<span class="tag">11 / Article</span><span><strong>What happens when you tap Sign?</strong><small>Follow 120 bytes from the SD card to a mined transaction, including a failed save.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="queue.html" data-group="Open">
+<span class="tag">08 / Open</span><span><strong>Questions for the next run</strong><small>Review the evidence, take a small task or report a hardware result.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>
