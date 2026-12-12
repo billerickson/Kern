@@ -1,6 +1,6 @@
 # One byte changed the verdict
 
-On 12 December 2026 a signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 produced **Invalid SHRINCS signature**. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.
+On 12 December 2026 a signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x2a to 0x2b) produced **Invalid SHRINCS signature**. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.
 
 ## Why test the failure first?
 
