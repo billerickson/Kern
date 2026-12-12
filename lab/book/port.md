@@ -4,7 +4,7 @@ The experiment asks the smallest question we could validate with a node. Can a u
 
 ## Three independent boundaries
 
-**Primitive.** The [portable C signer](https://github.com/billerickson/Kern/pull/9) derives an 82-byte secret key and 48-byte public key from 48 bytes supplied by Kern’s random generator. The 48 public bytes are the public seed, stateless root and stateful root. The stateless path still binds the final root. Dropping it changes the message. A fresh 16-byte randomizer is mandatory. A signature begins with ff and occupies 5,777 bytes before transaction framing.
+**Primitive.** [Lab 0.2 uses U1](identity.html). The [portable C signer](https://github.com/billerickson/Kern/pull/9) derives an 82-byte secret key and 48-byte public key from 48 bytes supplied by Kern’s random generator. The 48 public bytes are the public seed, stateless root and stateful root. The stateless path still binds the final root. Dropping it changes the message. A fresh 16-byte randomizer is mandatory. A signature begins with ff and occupies 5,777 bytes before transaction framing.
 
 **Wallet policy.** The [codec](https://github.com/billerickson/Kern/pull/10) fixes the Delving script, commits to a sibling that fails and constructs the full signature message. Only one input, one output, version 2, sequence `fffffffd` as an integer, locktime zero and ALL are possible. No alternative spend branch can be imported. The [historical fixture](network.html) uses a different sibling, so it needs a test-only adapter. The [regtest run](replay.html) exercises the actual lab policy.
 
@@ -12,7 +12,7 @@ The experiment asks the smallest question we could validate with a node. Can a u
 
 ## The 120-byte request
 
-This private lab format has no PSBT compatibility. The [host](https://github.com/billerickson/Kern/blob/e95173eedaf44c02d679c92482e4601e491c6f62/lab/coordinator.py) and [device](https://github.com/billerickson/Kern/blob/e95173eedaf44c02d679c92482e4601e491c6f62/lab/lab_io.c) implement the following contract. Integers are little-endian.
+This private lab format has no PSBT compatibility. The [host](https://github.com/billerickson/Kern/blob/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7/lab/coordinator.py) and [device](https://github.com/billerickson/Kern/blob/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7/lab/lab_io.c) implement the following contract. Integers are little-endian.
 
 | Offset | Bytes | Meaning |
 | --- | --- | --- |
@@ -28,6 +28,6 @@ The amount and fee bounds are local experiment limits. They do not predict node 
 
 ## What should be reused?
 
-Review the [source ledger and licensing](https://github.com/billerickson/Kern/blob/e95173eedaf44c02d679c92482e4601e491c6f62/lab/crypto/PROVENANCE.md) before adopting any imported file. Start with the [known-answer tests](https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62/lab/crypto/tests), the [transaction fixtures](https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62/lab/tx/test) and the [card-swap regression](https://github.com/billerickson/Kern/pull/13). Keep independent verification before optimizing. The wrapper clears selected secrets. Neither complete erasure nor side-channel resistance has been demonstrated.
+Review the [source ledger and licensing](https://github.com/billerickson/Kern/blob/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7/lab/crypto/PROVENANCE.md) before adopting any imported file. Start with the [known-answer tests](https://github.com/billerickson/Kern/tree/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7/lab/crypto/tests), the [transaction fixtures](https://github.com/billerickson/Kern/tree/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7/lab/tx/test) and the [card-swap regression](https://github.com/billerickson/Kern/pull/13). Keep independent verification before optimizing. The wrapper clears selected secrets. Neither complete erasure nor side-channel resistance has been demonstrated.
 
 A production path would still need an agreed derivation and restore protocol, descriptor commitments, fee and change validation, supported PSBT fields and recovery tests. A lost signing reply says nothing about whether a stateful leaf has been consumed. Before considering that path, demonstrate how restoring an old backup, cloning a card or cutting power cannot reuse a one-time key. See the [draft state guidance](https://github.com/SHRINCS/shrincs-bip/blob/5a6878a03bb9e7be713b310f3d7ca31d8a05ec14/docs/state.md).

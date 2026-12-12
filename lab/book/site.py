@@ -22,7 +22,9 @@ records = [
     ("03", "replay", "Test", "One byte changed the verdict",
      "Reproduce the simulator run and the two results from a private node.", "network port queue"),
     ("04", "port", "Design", "What belongs in a Kern port?",
-     "Follow the 120-byte request through review, signature and export.", "seed network replay"),
+     "Follow the 120-byte request through review, signature and export.", "identity network replay"),
+    ("09", "identity", "Test", "Verification can outlive a signing rule",
+     "Compare the legacy U0 example with R1 depth-one signing and recovery.", "port seed replay"),
     ("05", "network", "Research", "Two rules for one address format",
      "Compare Delving and HashCover, then reconstruct a spend from block 1100.", "replay port seed"),
     ("06", "seed", "Research", "Inside the SeedSigner prototype",
@@ -30,7 +32,7 @@ records = [
     ("07", "forks", "Research", "What was already in Kern?",
      "Survey 190 branches and study the upstream SLH-DSA benchmark.", "seed build port"),
     ("08", "queue", "Open", "Questions for the next run",
-     "Review the evidence, take a small task or report a hardware result.", "replay network forks"),
+     "Review the evidence, take a small task or report a hardware result.", "identity replay forks"),
 ]
 by_slug = {r[1]: r for r in records}
 logo = '''<svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>'''
@@ -68,17 +70,17 @@ for num, slug, group, title, desc, links in records:
 rows = "".join(row(r) for r in records)
 options = "".join(f'<option>{x}</option>' for x in dict.fromkeys(r[2] for r in records))
 page("index", "Research notebook", f'''<main class="shell">
-<section class="hero"><div><p class="tag">ESP32-P4 &nbsp; / &nbsp; SHRINCSnet &nbsp; / &nbsp; Lab 0.1</p>
+<section class="hero"><div><p class="tag">ESP32-P4 &nbsp; / &nbsp; SHRINCSnet &nbsp; / &nbsp; Lab 0.2</p>
 <h1>Signing with<br>SHRINCS on Kern<span>.</span></h1>
 <p class="intro">An independent experiment with a hash-based Bitcoin signature, an air-gapped signer and one test spend.</p>
 <div class="actions"><a class="primary" href="start.html">Try the signing flow →</a><a href="build.html">Get firmware ↓</a></div>
 </div><div class="plate"><div class="platehead"><span>Test 03</span><span>Private regtest</span></div>
 <h2>One bit flipped</h2>
-<div class="bits" aria-label="Byte at offset 145, before and after">0010 101<span>0</span> &nbsp;→&nbsp; 0010 101<b>1</b></div>
+<div class="bits" aria-label="Byte at offset 145, before and after">0001 100<span>0</span> &nbsp;→&nbsp; 0001 100<b>1</b></div>
 <div class="result"><span>Original signature</span><strong>✓ Accepted</strong></div>
 <div class="result"><span>Changed signature</span><strong>× Rejected</strong></div>
 <a href="replay.html">Inspect the node results ↗</a></div></section>
-<div class="status"><strong>Test coins only</strong><span>Firmware built for Waveshare 4.3 pre-v3. Hardware boot and live signet relay remain unverified.</span></div>
+<div class="status"><strong>Test coins only</strong><span>U1 firmware built for Waveshare 4.3 pre-v3. Hardware boot and live signet relay remain unverified.</span></div>
 <section id="records"><div class="tools"><h2>Research notebook</h2><div class="filters">
 <input type="search" aria-label="Search records" placeholder="Search records…" id="query"><select aria-label="Filter by type" id="group"><option value="">All types</option>{options}</select></div></div>
 <div id="list">{rows}</div><p hidden id="empty" role="status">No matching records. Try another word or clear the filter.</p></section>
