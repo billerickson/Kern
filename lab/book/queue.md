@@ -7,6 +7,7 @@ This independent notebook makes AI-assisted tests reproducible for [Kern](https:
 | Question | Evidence and result | Next test |
 | --- | --- | --- |
 | Does R1 verification imply signing eligibility? | [K04 and K10](identity.html) reproduced U0 verification and both structure errors. The new U1 signer matched 11 checkpoints. | Test an intentional restore mismatch before any future backup feature. |
+| Can one U1 key use both signature forms? | [K13](compact.html) mined two compact spends and one stateless spend per run on two private chains. | [K11](https://github.com/billerickson/Kern/issues/19) remains open. What establishes that a recovered counter corresponds to an unused leaf? |
 | Does the stateful root matter for stateless verification? | [Primitive](https://github.com/billerickson/Kern/pull/9) matched the Python draft. Changing just the last root invalidated verification. | Compare the same negative case across node revisions. |
 | Does the Delving script actually execute? | [Regtest](replay.html) rejected a changed signature with the same txid and spent output. [The node replay](https://github.com/billerickson/Kern/pull/10) separately verified a historical signature. | Repeat on live policy before relay in [#7](https://github.com/billerickson/Kern/issues/7). |
 | Can changing the card change approval? | [Session regression](https://github.com/billerickson/Kern/pull/13) changed index 5 to 4 after review. The exported spend still signed 5. | Test physical card removal and partial writes in [#5](https://github.com/billerickson/Kern/issues/5). |
