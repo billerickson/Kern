@@ -9,14 +9,14 @@
 <p><strong>Test coins only.</strong> The lab creates a fresh key in RAM. It cannot restore funds after power loss, session lock or exit. Only use a clean test board. Do not load a wallet, enter a mnemonic or provision a PIN. No network, USB signing, QR transfer, change or persistent state is involved.</p>
 <p><a href="build.html">Boot the matching image</a> or <a href="replay.html">start with the simulator</a>. You need a clean FAT32 microSD card, Python 3 on the host, a synced <a href="network.html#identify-the-chain">SHRINCSnet node</a> and a destination <code>tb1z</code> address from a separate test wallet. Keep the device powered and the session active while waiting. The steps below describe the intended hardware run. The completed run used the simulator and private regtest.</p>
 <h2 id="1-create-a-test-key">1 · Create a test key</h2>
-<p>At the initial Kern disclaimer select <strong>I understand</strong>. From login choose <strong>SHRINCSnet lab → Create test key</strong>. Check the complete receive address on screen. Tap <strong>Save address</strong>. Move the card to the host. The device refuses to overwrite an existing file.</p>
+<p>At the initial Kern disclaimer select <strong>I understand</strong>. From login choose <strong>SHRINCSnet lab</strong>, check for <strong>Lab 0.2 / U1</strong> and tap <strong>Create test key</strong>. Check the complete receive address on screen. Tap <strong>Save address</strong>. Move the card to the host. The device refuses to overwrite an existing file.</p>
 <div class="screens"><img alt="Kern login with the experimental lab entry" src="screens/menu.png"><img alt="Disposable key warning with Create test key" src="screens/welcome.png"><img alt="Example test receive address and Save address control" src="screens/receive.png"></div>
 
 <p><em>Actual simulator screens. Never fund an address from a screenshot. Timings are host measurements.</em></p>
 <h2 id="2-check-the-network-and-fund-once">2 · Check the network and fund once</h2>
 <p>Use the <a href="network.html">node setup</a> and the <a href="https://shrincsnet.com/llms-full.txt">network operator's guide</a>. Use a separate node data directory. Check the challenge, activation and height-one hash. The <code>tb</code> prefix and genesis alone cannot identify the signet. Stop on disagreement.</p>
-<p>In Bash set CARD to the mounted card and DATADIR to the configured node directory. Use the matching bitcoin-cli. The example assumes both paths are set in your shell. Run the commands in the <a href="https://github.com/billerickson/Kern/tree/shrincs-lab-0.1">release checkout</a>.</p>
-<pre><code class="language-bash">git clone --branch shrincs-lab-0.1 https://github.com/billerickson/Kern.git kern-test
+<p>In Bash set CARD to the mounted card and DATADIR to the configured node directory. Use the matching bitcoin-cli. The example assumes both paths are set in your shell. Run the commands in the <a href="https://github.com/billerickson/Kern/tree/shrincs-lab-0.2">release checkout</a>.</p>
+<pre><code class="language-bash">git clone --branch shrincs-lab-0.2 https://github.com/billerickson/Kern.git kern-test
 cd kern-test
 : &quot;${CARD:?Set CARD to the mounted card}&quot; &quot;${DATADIR:?Set DATADIR to the SHRINCSnet data directory}&quot;
 node=(bitcoin-cli -signet -datadir=&quot;$DATADIR&quot;)

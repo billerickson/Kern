@@ -6,7 +6,7 @@
 <nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
 <div class="toc"><a href="#why-test-the-failure-first">Why test the failure first?</a><a href="#run-the-simulator">Run the simulator</a><a href="#repeat-the-node-experiment">Repeat the node experiment</a><a href="#what-this-leaves-open">What this leaves open</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/replay.md">View source ↗</a></aside>
 <article><div class="tag">03 / Test &nbsp; · &nbsp; 12 December 2026</div><h1 id="one-byte-changed-the-verdict">One byte changed the verdict</h1>
-<p>On 12 December 2026 a signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x2a to 0x2b) produced <strong>Invalid SHRINCS signature</strong>. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.</p>
+<p>On 12 December 2026 a <a href="identity.html">U1</a> signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x18 to 0x19) produced <strong>Invalid SHRINCS signature</strong>. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.</p>
 <h2 id="why-test-the-failure-first">Why test the failure first?</h2>
 <p>A positive response could come from rules that skip the signature check. This matters for a <a href="network.html">depth-zero Delving leaf</a>. Testing a corrupted copy before mining avoids confusing an already-spent input with a bad signature. The paired response supports actual enforcement on this specific path.</p>
 <div class="table"><table>
@@ -19,7 +19,7 @@
 <tbody>
 <tr>
 <td>Lab source</td>
-<td><a href="https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62">e95173e</a>, wave_43 Debug simulator on Ubuntu 24.04</td>
+<td><a href="https://github.com/billerickson/Kern/tree/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7">d37edea</a>, wave_43 Debug simulator on Ubuntu 24.04</td>
 </tr>
 <tr>
 <td>Node</td>
@@ -31,7 +31,7 @@
 </tr>
 <tr>
 <td>Input</td>
-<td><code>334685de9f6828b037e6619112ded94525e078d3a28cf824a8f4fd79028e9d75:0</code> · 100,000 test sats</td>
+<td><code>e5c7e7ba008947fcd7e569e34f4809579ebbd91a3c4a143b846a01c87a839bd1:0</code> · 100,000 test sats</td>
 </tr>
 <tr>
 <td>Output</td>
@@ -43,28 +43,29 @@
 </tr>
 <tr>
 <td>Digest</td>
-<td><code>8601f63c2640d7a79398b0056522898d0c515c18ae0057fcc1d00ca1d5d54267</code></td>
+<td><code>f9d86ccf536aba2dfa76a289e58dff08eb4ad12b1b39bbbd39a2449f4d917fd2</code></td>
 </tr>
 <tr>
 <td>Both txids</td>
-<td><code>4bfcc75ae9e276208b113dc12a2e9f237f12218c69cf542f0ec9cdcb801872bf</code></td>
+<td><code>57e581d683e8e7a0fdac20f72e51edb2e92e790aeb446a41d4ead26bea846b68</code></td>
 </tr>
 <tr>
 <td>Rejected wtxid</td>
-<td><code>845d32859dc2435456d41add458b50b49d94cb353a7bdfea0531b96b41765655</code></td>
+<td><code>faa60ab65d522ffa9cd568af9f25c998bdb23f051aa3bae73b5beec63ea12fef</code></td>
 </tr>
 <tr>
 <td>Accepted wtxid</td>
-<td><code>e0815b8519ef7ab5931405772150e88630960596618aad50aec7439d0f1f0514</code></td>
+<td><code>a5ee091b6cf8c049c49dfb8e18015ecab8eabcc59b4ddc90f65590b34ff73c1c</code></td>
 </tr>
 <tr>
 <td>Private block</td>
-<td><code>0a76b6cd151a2ecccbbb5d025868fd3edabc5cb15f6a4933de19a0903a25ae63</code></td>
+<td><code>252d8c4c0a39cb7088f0c0ab891d04d59eaae3d6ba02991fb8a195573712d9fa</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>The <a href="https://github.com/billerickson/Kern/blob/0c804bd67f481f7a88a0f4ab9355d4496db01d60/lab/book/replay.md">archived 0.1 experiment</a> reached the same verdicts with a different U0 identity. The 0.2 run also rejected the previous session’s card request before review. This tests session binding. The fixed-entropy comparison separately isolates the structure change.</p>
 <h2 id="run-the-simulator">Run the simulator</h2>
-<p>Use Linux, Python 3, CMake, Git, a C compiler, SDL2, mbedTLS, zlib and OpenSSL development headers. These instructions use the <a href="https://github.com/billerickson/Kern/pull/13">fork’s test branch history</a> including the later session regression. Run inside a disposable environment. The simulator is unsafe for real wallet data.</p>
+<p>Use Linux, Python 3, CMake, Git, a C compiler, SDL2, mbedTLS, zlib and OpenSSL development headers. These instructions use the <a href="https://github.com/billerickson/Kern/pull/13">fork’s test branch history</a> including the session regression. Run inside a disposable environment. The simulator is unsafe for real wallet data.</p>
 <pre><code class="language-bash">git clone --recursive https://github.com/billerickson/Kern.git kern-sim
 cd kern-sim
 cmake -S simulator -B simulator/build_lab -DSIM_BOARD=wave_43 \
@@ -74,7 +75,7 @@ ctest --test-dir simulator/build_lab -R '^shrincs_session$' --no-tests=error --o
 mkdir -p scratch/{sdcard,nvs,flash}
 simulator/build_lab/kern_simulator --data-dir &quot;$PWD/scratch&quot;
 </code></pre>
-<p>Use <code>scratch/sdcard</code> as the card in the <a href="start.html">walkthrough</a>. The headless test checks cancellation, changing the request after review, refusing an existing file and retrying without signing twice. It also verifies the entire serialized result. Four runs passed. This does not exercise the physical SD driver.</p>
+<p>Use <code>scratch/sdcard</code> as the card in the <a href="start.html">walkthrough</a>. The headless test checks cancellation, changing the request after review, refusing an existing file and retrying without signing twice. It also verifies the entire serialized result. Four runs passed before the change and another passed with U1. This does not exercise the physical SD driver.</p>
 <h2 id="repeat-the-node-experiment">Repeat the node experiment</h2>
 <p>Use a reviewed build of the <a href="https://github.com/shrincsnet/bitcoin-dev/tree/52785a92f5cbfa7af4be66354b151d7717b0b38f">node</a> in an isolated environment. Use a fresh regtest data directory and no peer network. Start bitcoind with <code>-regtest -listen=0 -dnsseed=0 -testactivationheight=p2mr@1 -fallbackfee=0.00002</code>. Run its matching CLI against that directory.</p>
 <ol>
@@ -84,7 +85,7 @@ simulator/build_lab/kern_simulator --data-dir &quot;$PWD/scratch&quot;
 <li>Inspect the signed bytes. In Python use <code>changed = bytearray(raw)</code> and <code>changed[145] ^= 1</code>. Call <code>testmempoolaccept</code> first on the changed hex, then on the original. Require the expected rejection reason and acceptance. Only inside the private chain, submit the original, mine one block and assert its txid appears in <code>getblock</code>. Fresh keys and funding produce different identifiers.</li>
 </ol>
 <h2 id="what-this-leaves-open">What this leaves open</h2>
-<p>The simulator displayed 278 ms key generation and 833 ms signing including its self-check. A second verification rounded down to 0 ms. Neither the timer resolution nor the CPU supports a device speed claim. <a href="https://github.com/billerickson/Kern/issues/5">Hardware timing</a>, live relay and independent tests of other script families remain separate experiments.</p>
+<p>The simulator displayed 161 ms key generation and 815 ms signing including its self-check. A second verification rounded down to 0 ms. Neither the timer resolution nor the CPU supports a device speed claim. <a href="https://github.com/billerickson/Kern/issues/5">Hardware timing</a>, live relay and independent tests of other script families remain separate experiments.</p>
 <section><h2>Connected records</h2><a class="row" href="network.html" data-group="Research">
 <span class="tag">05 / Research</span><span><strong>Two rules for one address format</strong><small>Compare Delving and HashCover, then reconstruct a spend from block 1100.</small></span>
 <span class="arrow">↗</span></a><a class="row" href="port.html" data-group="Design">

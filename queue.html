@@ -18,6 +18,11 @@
 </thead>
 <tbody>
 <tr>
+<td>Does R1 verification imply signing eligibility?</td>
+<td><a href="identity.html">K04 and K10</a> reproduced U0 verification and both structure errors. The new U1 signer matched 11 checkpoints.</td>
+<td>Test an intentional restore mismatch before any future backup feature.</td>
+</tr>
+<tr>
 <td>Does the stateful root matter for stateless verification?</td>
 <td><a href="https://github.com/billerickson/Kern/pull/9">Primitive</a> matched the Python draft. Changing just the last root invalidated verification.</td>
 <td>Compare the same negative case across node revisions.</td>
@@ -50,10 +55,10 @@
 <h2 id="take-one-question">Take one question</h2>
 <p>Choose an unowned <a href="https://github.com/billerickson/Kern/issues">issue</a>. Define one check that could disprove the hypothesis, a pinned starting point, a time limit and the files you will touch. Keep research, code, device operations and publication separate. Record the expected result before running the experiment. Return the commands, observations, counterexamples and remaining uncertainty. Link a focused PR to its issue. Add a new linked question for any unresolved result.</p>
 <p>Report the board, silicon revision, build hash, exact trigger and observable behavior. Omit secrets, personally linked addresses, raw device logs and serial numbers. For security-sensitive findings use the applicable private reporting process. No real funds, automated public broadcasts or claims of upstream endorsement.</p>
-<section><h2>Connected records</h2><a class="row" href="replay.html" data-group="Test">
+<section><h2>Connected records</h2><a class="row" href="identity.html" data-group="Test">
+<span class="tag">09 / Test</span><span><strong>Verification can outlive a signing rule</strong><small>Compare the legacy U0 example with R1 depth-one signing and recovery.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="replay.html" data-group="Test">
 <span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
-<span class="arrow">↗</span></a><a class="row" href="network.html" data-group="Research">
-<span class="tag">05 / Research</span><span><strong>Two rules for one address format</strong><small>Compare Delving and HashCover, then reconstruct a spend from block 1100.</small></span>
 <span class="arrow">↗</span></a><a class="row" href="forks.html" data-group="Research">
 <span class="tag">07 / Research</span><span><strong>What was already in Kern?</strong><small>Survey 190 branches and study the upstream SLH-DSA benchmark.</small></span>
 <span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
