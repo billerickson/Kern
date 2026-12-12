@@ -27,9 +27,13 @@ static inline void *heap_caps_calloc(size_t n, size_t size, uint32_t caps) {
 }
 static inline void *heap_caps_aligned_calloc(size_t alignment, size_t n, size_t size, uint32_t caps) {
     (void)caps;
+    if (size && n > SIZE_MAX / size)
+        return NULL;
+    size_t bytes = n * size;
     void *ptr = NULL;
-    posix_memalign(&ptr, alignment, n * size);
-    if (ptr) memset(ptr, 0, n * size);
+    if (posix_memalign(&ptr, alignment, bytes) != 0)
+        return NULL;
+    if (ptr) memset(ptr, 0, bytes);
     return ptr;
 }
 static inline size_t heap_caps_get_free_size(uint32_t caps) {
