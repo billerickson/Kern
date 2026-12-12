@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two compact spends, then stateless · Kern × SHRINCS</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="shell bar"><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 5v22M6 16h8l10-10M14 16l10 10"/><path stroke="#b64a26" d="M21 3h6v6h-6zM21 23h6v6h-6z"/></svg>Kern × SHRINCS</a>
+<nav><a href="./#records">Notebook</a><a href="queue.html">Open questions</a><a href="https://github.com/billerickson/Kern">GitHub ↗</a></nav></div></header><main class="shell reading"><aside><a href="./#records">← All records</a>
+<div class="toc"><a href="#what-changed-inside-the-signer">What changed inside the signer?</a><a href="#what-did-the-node-check">What did the node check?</a><a href="#how-to-repeat-it">How to repeat it</a><a href="#why-keep-this-off-the-board">Why keep this off the board?</a></div><a href="https://github.com/billerickson/Kern/blob/master/lab/book/compact.md">View source ↗</a></aside>
+<article><div class="tag">10 / Test &nbsp; · &nbsp; 12 December 2026</div><h1 id="two-compact-spends-then-stateless">Two compact spends, then stateless</h1>
+<p><strong>A fresh U1 address worked for all three spends.</strong> On two isolated private chains, the first two transactions each used 255 vB. After exhausting the compact leaves, the third used 1,562 vB. That saves 1,307 vB per compact spend in this transaction shape. The <a href="build.html">Lab 0.2 firmware</a> remains stateless. This experiment ran only on a Linux host.</p>
+<h2 id="what-changed-inside-the-signer">What changed inside the signer?</h2>
+<p><a href="identity.html">U1</a> has two one-time signing leaves. The <a href="https://github.com/billerickson/Kern/pull/26">K11 session model</a> reserves each one before calling the <a href="https://github.com/billerickson/Kern/pull/27">K12 signing fixture</a>. We checked the committed model record from inside the callback, before generating any signature. No write could remain pending.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Stored before signing</th>
+<th>Leaf used</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counter 0</td>
+<td>Next counter 1</td>
+<td>1</td>
+<td>Compact signature</td>
+</tr>
+<tr>
+<td>Counter 1</td>
+<td>Exhausted</td>
+<td>0</td>
+<td>Compact signature</td>
+</tr>
+<tr>
+<td>Third compact request</td>
+<td>Exhausted</td>
+<td>None</td>
+<td>Refused before callback</td>
+</tr>
+<tr>
+<td>Separate stateless request</td>
+<td>Exhausted</td>
+<td>None</td>
+<td>Stateless signature</td>
+</tr>
+</tbody>
+</table></div>
+<p>The counter counts up while leaf indices count down. Recording exhaustion before using the last leaf avoids treating it as available again. If the signer stops after reservation, it may lose a signing opportunity. That cost is preferable to authorizing the same leaf twice.</p>
+<p><strong>Exhaustion and uncertainty lead to different decisions.</strong> The harness requested a stateless signature only after both earlier transactions were mined and exhaustion was confirmed. In a separate control, removing a model record led to two refusals, zero signing callbacks and no fallback. The experiment has no operation to resume a key after restart.</p>
+<h2 id="what-did-the-node-check">What did the node check?</h2>
+<p>The <a href="https://github.com/billerickson/Kern/blob/63ce633/lab/stateful/regtest/PLAN.md">test plan</a> required the same witness program throughout each run. Each output funded the next spend. For each transaction, the C digest matched a Python calculation. We changed one bit inside the signature and tested that copy first. In all six pairs the node rejected the changed witness with <strong>Invalid SHRINCS signature</strong>, accepted the original and mined it. Within each pair the txid stayed constant and the witness ID changed.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Per spend</th>
+<th style="text-align: right;">Compact</th>
+<th style="text-align: right;">Stateless</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signature bytes</td>
+<td style="text-align: right;">548</td>
+<td style="text-align: right;">5,777</td>
+</tr>
+<tr>
+<td>Serialized witness stack bytes</td>
+<td style="text-align: right;">639</td>
+<td style="text-align: right;">5,868</td>
+</tr>
+<tr>
+<td>Transaction bytes</td>
+<td style="text-align: right;">735</td>
+<td style="text-align: right;">5,964</td>
+</tr>
+<tr>
+<td>Weight units</td>
+<td style="text-align: right;">1,017</td>
+<td style="text-align: right;">6,246</td>
+</tr>
+<tr>
+<td>Virtual bytes</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">1,562</td>
+</tr>
+<tr>
+<td>Fee at 2 test sats/vB</td>
+<td style="text-align: right;">510</td>
+<td style="text-align: right;">3,124</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both transactions have 94 stripped bytes. The witness stack adds the item count, three length prefixes, the signature with one hash-type byte, a 51-byte script and a 33-byte control block. Add two bytes for marker and flag. Each stripped byte counts four times toward weight. Rounding weight divided by four up to a whole vB agrees with the node.</p>
+<p>The <a href="replay.html">earlier simulator spend</a> used the same stateless size but a fixed 2,000-sat fee. Here we fixed the rate instead. With one input and one output, the compact fee was 2,614 test sats lower. Each run began with 100,000 test sats and finished with 95,856 at the same program. Other script paths or transaction shapes require their own accounting.</p>
+<h2 id="how-to-repeat-it">How to repeat it</h2>
+<p>Follow the <a href="https://github.com/billerickson/Kern/tree/master/lab/stateful/regtest">isolated runner instructions</a> for the pinned 52785a9 node with P2MR active at height 1. Compare the <a href="https://github.com/billerickson/Kern/blob/43d12aa/lab/stateful/regtest/results/first.json">first observations</a> and <a href="https://github.com/billerickson/Kern/blob/43d12aa/lab/stateful/regtest/results/second.json">clean repeat</a>. Each uses fresh disposable inputs. The comparison script rejects a duplicated report. The node runner refuses a mismatched archive.</p>
+<h2 id="why-keep-this-off-the-board">Why keep this off the board?</h2>
+<p>The model records state in memory. The node observes signatures and transactions. Neither can tell a restarted signer whether a prior leaf was already used. Recovering an earlier counter alone would leave that question unanswered. If the next unused leaf is uncertain, stop stateful signing for that key. Keep <a href="https://github.com/billerickson/Kern/issues/19">durable recovery</a> open separately from <a href="https://github.com/billerickson/Kern/issues/21">host interoperability</a>. No device, storage recovery, public relay or live funds were involved.</p>
+<section><h2>Connected records</h2><a class="row" href="identity.html" data-group="Test">
+<span class="tag">09 / Test</span><span><strong>Verification can outlive a signing rule</strong><small>Compare the legacy U0 example with R1 depth-one signing and recovery.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="replay.html" data-group="Test">
+<span class="tag">03 / Test</span><span><strong>One byte changed the verdict</strong><small>Reproduce the simulator run and the two results from a private node.</small></span>
+<span class="arrow">↗</span></a><a class="row" href="queue.html" data-group="Open">
+<span class="tag">08 / Open</span><span><strong>Questions for the next run</strong><small>Review the evidence, take a small task or report a hardware result.</small></span>
+<span class="arrow">↗</span></a></section></article></main><footer class="shell"><span>Independent research · 12 Dec 2026</span>
+<a href="https://github.com/billerickson/Kern/issues">Issue tracker ↗</a><a href="https://shrincs.review/">SHRINCS Review ↗</a></footer></body></html>
