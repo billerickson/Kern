@@ -29,3 +29,7 @@ For the initial import commit, read each file from the pinned `native/slh_dsa` d
 - Fix the tree structure to unbalanced, depth zero. Its root uses a single WOTS+C public key at height 255 and index zero. Drop the loop over additional levels. The final 16 bytes of the public key remain part of the signed message.
 - Accept only a 32-byte digest. The bound message fits in 48 bytes on the stack, so the wrapper needs no heap. Use a non-null pointer with length zero for the empty context because the portable SHA update path may call memcpy even with a zero length.
 - Require a randomizer, omit the leaf cache and progress callback, and remove the SHA hardware lock. Verify each signature before return, wipe failures with Kern’s secure_memzero and use one failure code. Only the outer transaction layer appends the sighash byte.
+
+## Local changes to the imported files
+
+`slh_dsa.c` clears the working copy of the secret key after key generation and signing. `slh_sha2.c` clears the WOTS chain buffers and the PRF and HMAC temporary state. The zero-step WOTS chain skips memcpy when its input and output already coincide. These changes preserve the known answers. The wipes reduce exposure of specific buffers. Register spills, compiler temporaries and the rest of the task stack have no independent erasure guarantee here.

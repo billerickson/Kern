@@ -10,6 +10,7 @@
 #include "sha2_api.h"
 #include "slh_adrs.h"
 #include "slh_var.h"
+#include "../../../main/utils/secure_mem.h"
 
 /* Cat 1: Hmsg(R, PK.seed, PK.root, M) = */
 /* MGF1-SHA-256(R || PK.seed || SHA-256(R ||PK.seed || PK.root || */
@@ -98,6 +99,7 @@ static void sha2_256_prf(slh_var_t *var, uint8_t *h)
   sha2_256_final_pad(&sha2);
   sha2_256_compress(sha2.s);
   memcpy(h, sha2.s, n);
+  secure_memzero(&sha2, sizeof(sha2));
 }
 
 /* Cat 1: PRFmsg(SK.prf, opt_rand, M) = */
@@ -145,6 +147,9 @@ static void sha2_256_prf_msg(slh_var_t *var, uint8_t *h,
   sha2_256_update(&sha2, pad, 64);
   sha2_256_update(&sha2, buf, 32);
   sha2_256_final_len(&sha2, h, n);
+  secure_memzero(pad, sizeof(pad));
+  secure_memzero(buf, sizeof(buf));
+  secure_memzero(&sha2, sizeof(sha2));
 }
 
 /* Cat 1: T_l(PK.seed, ADRS, M1 ) = */
@@ -240,7 +245,8 @@ static void sha2_256_chain(slh_var_t *var, uint8_t *tmp, const uint8_t *x,
   /* these cases exist */
   if (s == 0)
   {
-    memcpy(tmp, x, n);
+    if (tmp != x)
+      memcpy(tmp, x, n);
     return;
   }
 
@@ -255,6 +261,7 @@ static void sha2_256_chain(slh_var_t *var, uint8_t *tmp, const uint8_t *x,
   {
     /* just one hash */
     sha2_256_final_len(&sha2, tmp, n);
+    secure_memzero(&sha2, sizeof(sha2));
     return;
   }
   sha2_256_final_pad(&sha2);
@@ -273,6 +280,8 @@ static void sha2_256_chain(slh_var_t *var, uint8_t *tmp, const uint8_t *x,
 
   /* final output */
   memcpy(tmp, sp, n);
+  secure_memzero(&sha2, sizeof(sha2));
+  secure_memzero(sp, sizeof(sp));
 }
 
 /* Combination WOTS PRF + Chain */

@@ -8,6 +8,7 @@
 #include "slh_dsa.h"
 #include "slh_adrs.h"
 #include "slh_var.h"
+#include "../../../main/utils/secure_mem.h"
 #include "slh_sys.h"
 
 /* === Internal */
@@ -541,6 +542,7 @@ int slh_keygen_internal(uint8_t *sk, uint8_t *pk, const uint8_t *sk_seed,
   memcpy(pk, pk_seed, n);              /* PK.seed in pk */
   slhi_xmss_node(&var, pk + n, 0, prm->hp); /* PK.root in pk (compute) */
   memcpy(sk + 3 * n, pk + n, n);       /* PK.root in sk */
+  secure_memzero(&var, sizeof(var));
 
   return 0;
 }
@@ -638,6 +640,7 @@ size_t slh_sign(uint8_t *sig, const uint8_t *m, size_t m_sz, const uint8_t *ctx,
 
   /* create FORS and HT signature parts */
   sig_sz += slh_sign_digest(&var, sig + sig_sz, digest);
+  secure_memzero(&var, sizeof(var));
 
   return sig_sz;
 }
