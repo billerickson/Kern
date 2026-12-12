@@ -1,6 +1,6 @@
 # One byte changed the verdict
 
-On 12 December 2026 a signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x2a to 0x2b) produced **Invalid SHRINCS signature**. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.
+On 12 December 2026 a [U1](identity.html) signed spend from Kern’s 480 × 800 simulator passed a private SHRINCSnet node’s mempool checks. Flipping one bit at offset 145 (0x18 to 0x19) produced **Invalid SHRINCS signature**. The original transaction was accepted and mined locally. Both versions shared the same txid. The witness IDs differed.
 
 ## Why test the failure first?
 
@@ -8,21 +8,23 @@ A positive response could come from rules that skip the signature check. This ma
 
 | Check | Result |
 | --- | --- |
-| Lab source | [e95173e](https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62), wave_43 Debug simulator on Ubuntu 24.04 |
+| Lab source | [d37edea](https://github.com/billerickson/Kern/tree/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7), wave_43 Debug simulator on Ubuntu 24.04 |
 | Node | [52785a9 distribution](https://shrincsnet.com/downloads/SHA256SUMS), Linux x86-64 archive SHA-256 `26d35b11cc5a2b6c8333292545bf6924bad00995a31043cf3abd8acae359e537` |
 | Isolation | Network disabled in the node container, private regtest, P2MR active at height 1. Distribution was unsigned. |
-| Input | `334685de9f6828b037e6619112ded94525e078d3a28cf824a8f4fd79028e9d75:0` · 100,000 test sats |
+| Input | `e5c7e7ba008947fcd7e569e34f4809579ebbd91a3c4a143b846a01c87a839bd1:0` · 100,000 test sats |
 | Output | 98,000 sats back to the test script. Fee 2,000 sats. |
 | Serialized size | 5,964 bytes, 6,246 weight units, 1,562 vB |
-| Digest | `8601f63c2640d7a79398b0056522898d0c515c18ae0057fcc1d00ca1d5d54267` |
-| Both txids | `4bfcc75ae9e276208b113dc12a2e9f237f12218c69cf542f0ec9cdcb801872bf` |
-| Rejected wtxid | `845d32859dc2435456d41add458b50b49d94cb353a7bdfea0531b96b41765655` |
-| Accepted wtxid | `e0815b8519ef7ab5931405772150e88630960596618aad50aec7439d0f1f0514` |
-| Private block | `0a76b6cd151a2ecccbbb5d025868fd3edabc5cb15f6a4933de19a0903a25ae63` |
+| Digest | `f9d86ccf536aba2dfa76a289e58dff08eb4ad12b1b39bbbd39a2449f4d917fd2` |
+| Both txids | `57e581d683e8e7a0fdac20f72e51edb2e92e790aeb446a41d4ead26bea846b68` |
+| Rejected wtxid | `faa60ab65d522ffa9cd568af9f25c998bdb23f051aa3bae73b5beec63ea12fef` |
+| Accepted wtxid | `a5ee091b6cf8c049c49dfb8e18015ecab8eabcc59b4ddc90f65590b34ff73c1c` |
+| Private block | `252d8c4c0a39cb7088f0c0ab891d04d59eaae3d6ba02991fb8a195573712d9fa` |
+
+The [archived 0.1 experiment](https://github.com/billerickson/Kern/blob/0c804bd67f481f7a88a0f4ab9355d4496db01d60/lab/book/replay.md) reached the same verdicts with a different U0 identity. The 0.2 run also rejected the previous session’s card request before review. This tests session binding. The fixed-entropy comparison separately isolates the structure change.
 
 ## Run the simulator
 
-Use Linux, Python 3, CMake, Git, a C compiler, SDL2, mbedTLS, zlib and OpenSSL development headers. These instructions use the [fork’s test branch history](https://github.com/billerickson/Kern/pull/13) including the later session regression. Run inside a disposable environment. The simulator is unsafe for real wallet data.
+Use Linux, Python 3, CMake, Git, a C compiler, SDL2, mbedTLS, zlib and OpenSSL development headers. These instructions use the [fork’s test branch history](https://github.com/billerickson/Kern/pull/13) including the session regression. Run inside a disposable environment. The simulator is unsafe for real wallet data.
 
 ```bash
 git clone --recursive https://github.com/billerickson/Kern.git kern-sim
@@ -35,7 +37,7 @@ mkdir -p scratch/{sdcard,nvs,flash}
 simulator/build_lab/kern_simulator --data-dir "$PWD/scratch"
 ```
 
-Use `scratch/sdcard` as the card in the [walkthrough](start.html). The headless test checks cancellation, changing the request after review, refusing an existing file and retrying without signing twice. It also verifies the entire serialized result. Four runs passed. This does not exercise the physical SD driver.
+Use `scratch/sdcard` as the card in the [walkthrough](start.html). The headless test checks cancellation, changing the request after review, refusing an existing file and retrying without signing twice. It also verifies the entire serialized result. Four runs passed before the change and another passed with U1. This does not exercise the physical SD driver.
 
 ## Repeat the node experiment
 
@@ -48,4 +50,4 @@ Use a reviewed build of the [node](https://github.com/shrincsnet/bitcoin-dev/tre
 
 ## What this leaves open
 
-The simulator displayed 278 ms key generation and 833 ms signing including its self-check. A second verification rounded down to 0 ms. Neither the timer resolution nor the CPU supports a device speed claim. [Hardware timing](https://github.com/billerickson/Kern/issues/5), live relay and independent tests of other script families remain separate experiments.
+The simulator displayed 161 ms key generation and 815 ms signing including its self-check. A second verification rounded down to 0 ms. Neither the timer resolution nor the CPU supports a device speed claim. [Hardware timing](https://github.com/billerickson/Kern/issues/5), live relay and independent tests of other script families remain separate experiments.

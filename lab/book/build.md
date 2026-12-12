@@ -2,23 +2,25 @@
 
 **Use a spare, unlocked ESP32-P4 that has never held secrets.** Keep real recovery words, wallet backups and funded keys away from this experiment. Save a verified recovery image for the board before you start. Firmware writes can replace the bootloader and application, and existing storage may survive a reflash. Skip PIN provisioning and Secure Boot setup. [Kern's PIN provisioning](https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/main/core/nvs_secure.h#L25-L34) can permanently program an eFuse and erase settings.
 
-This procedure follows [Kern at 11743e4](https://github.com/odudex/Kern/tree/11743e414d84c2b9cfa39f5a490d62d5bfd89b14). The upstream revision establishes a baseline. The development build below uses [the lab source](https://github.com/billerickson/Kern/tree/e95173eedaf44c02d679c92482e4601e491c6f62). The instructions alone establish neither a hardware boot nor a successful signature.
+This procedure follows [Kern at 11743e4](https://github.com/odudex/Kern/tree/11743e414d84c2b9cfa39f5a490d62d5bfd89b14). The upstream revision establishes a baseline. The development build below uses [the lab source](https://github.com/billerickson/Kern/tree/d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7). The instructions alone establish neither a hardware boot nor a successful signature.
 
 ## Download the experimental build
 
-[Release 0.1](https://github.com/billerickson/Kern/releases/tag/shrincs-lab-0.1) targets **Waveshare 4.3, wave_43, ESP32-P4 revision 0.1 through 1.99 only**. This includes revision 1.3. Hardware boot is open in [issue 5](https://github.com/billerickson/Kern/issues/5). The 4B has a different panel. The v3 image is incompatible. A firmware update can leave data behind.
+[Release 0.2](https://github.com/billerickson/Kern/releases/tag/shrincs-lab-0.2) targets **Waveshare 4.3, wave_43, ESP32-P4 revision 0.1 through 1.99 only**. This includes revision 1.3. Hardware boot is open in [issue 5](https://github.com/billerickson/Kern/issues/5). The 4B has a different panel. The v3 image is incompatible. A firmware update can leave data behind.
 
-Download the [ZIP](https://github.com/billerickson/Kern/releases/download/shrincs-lab-0.1/kern-shrincs-wave_43-pre-v3.zip) into an empty directory. In Bash, verify before extraction. Stop if either check fails. Use a separate working directory for the optional source build.
+Look for **Lab 0.2 / U1** on the experiment screen. The base app version still reads 0.0.23. [Lab 0.1 used an older signing rule](identity.html) and is retained for regression only. Avoid mixing the identically named archives.
+
+Download the [ZIP](https://github.com/billerickson/Kern/releases/download/shrincs-lab-0.2/kern-shrincs-wave_43-pre-v3.zip) into an empty directory. In Bash, verify before extraction. Stop if either check fails. Use a separate working directory for the optional source build.
 
 ```bash
 set -e
-echo '917fc39d6ed9edaf8acc7d4fcbfa19de38755ece0a3821b04e58314fa6f94a9e  kern-shrincs-wave_43-pre-v3.zip' | sha256sum -c -
+echo 'ccaa565eb8be50ca0a7b9d793c21a7e2a6e9087f407729792b5e47928dca6feb  kern-shrincs-wave_43-pre-v3.zip' | sha256sum -c -
 python3 -m zipfile -e kern-shrincs-wave_43-pre-v3.zip lab-image
 cd lab-image
 sha256sum -c SHA256SUMS
 ```
 
-The app SHA-256 is `0a7d2995b6a4ef3e7a6feb4a41f1cda50b5810658ea17b48d3507ea2dbbee563`. The 2,101,248-byte signed application uses one block signed with a development key. Espressif image and signature checks passed locally. This does not confer upstream trust. The reported image size before padding grew from 2,042,304 to 2,067,576 bytes. Both signed images occupy the same space after padding.
+The app SHA-256 is `96de401925e44c20bee753e1b53079a85a036325089a657bd03ecf72e5d6dde8`. The 2,101,248-byte signed application uses one block signed with a development key. Espressif image and signature checks passed locally. This does not confer upstream trust. The reported image size before padding grew from 2,042,304 to 2,067,856 bytes. Both signed images occupy the same space after padding.
 
 ## Identify the board and silicon separately
 
@@ -57,7 +59,7 @@ Skip to the [inspection step](#inspect-the-files-before-writing) if you download
 ```bash
 git clone https://github.com/billerickson/Kern.git kern-lab
 cd kern-lab
-git switch --detach e95173eedaf44c02d679c92482e4601e491c6f62
+git switch --detach d37edea4dbfe1cae211245f48e2c65e5c8d7d6f7
 ```
 
 From the fork's repository root, record the selected commit, initialize [the pinned submodules](https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/.gitmodules), and set the exact board name. This example adapts the [upstream CI build](https://github.com/odudex/Kern/blob/11743e414d84c2b9cfa39f5a490d62d5bfd89b14/.github/workflows/test-all-builds.yml#L10-L39) for a Linux host with [Docker](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32p4/api-guides/tools/idf-docker-image.html). Use a new checkout when changing toolchain or overlay settings to avoid stale configuration. The build container has no USB access.

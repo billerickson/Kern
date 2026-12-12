@@ -6,7 +6,7 @@
 
 ## 1 · Create a test key
 
-At the initial Kern disclaimer select **I understand**. From login choose **SHRINCSnet lab → Create test key**. Check the complete receive address on screen. Tap **Save address**. Move the card to the host. The device refuses to overwrite an existing file.
+At the initial Kern disclaimer select **I understand**. From login choose **SHRINCSnet lab**, check for **Lab 0.2 / U1** and tap **Create test key**. Check the complete receive address on screen. Tap **Save address**. Move the card to the host. The device refuses to overwrite an existing file.
 
 <div class="screens"><img alt="Kern login with the experimental lab entry" src="screens/menu.png"><img alt="Disposable key warning with Create test key" src="screens/welcome.png"><img alt="Example test receive address and Save address control" src="screens/receive.png"></div>
 
@@ -16,10 +16,10 @@ At the initial Kern disclaimer select **I understand**. From login choose **SHRI
 
 Use the [node setup](network.html) and the [network operator's guide](https://shrincsnet.com/llms-full.txt). Use a separate node data directory. Check the challenge, activation and height-one hash. The `tb` prefix and genesis alone cannot identify the signet. Stop on disagreement.
 
-In Bash set CARD to the mounted card and DATADIR to the configured node directory. Use the matching bitcoin-cli. The example assumes both paths are set in your shell. Run the commands in the [release checkout](https://github.com/billerickson/Kern/tree/shrincs-lab-0.1).
+In Bash set CARD to the mounted card and DATADIR to the configured node directory. Use the matching bitcoin-cli. The example assumes both paths are set in your shell. Run the commands in the [release checkout](https://github.com/billerickson/Kern/tree/shrincs-lab-0.2).
 
 ```bash
-git clone --branch shrincs-lab-0.1 https://github.com/billerickson/Kern.git kern-test
+git clone --branch shrincs-lab-0.2 https://github.com/billerickson/Kern.git kern-test
 cd kern-test
 : "${CARD:?Set CARD to the mounted card}" "${DATADIR:?Set DATADIR to the SHRINCSnet data directory}"
 node=(bitcoin-cli -signet -datadir="$DATADIR")
